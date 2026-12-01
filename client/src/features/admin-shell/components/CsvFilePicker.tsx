@@ -1,20 +1,19 @@
 'use client';
 
 import { useState, type ReactElement } from 'react';
-import { FileDropZone } from '@/features/admin-shell/components/FileDropZone';
+import { ErrorAlert } from './ErrorAlert';
+import { FileDropZone } from './FileDropZone';
 
 const CSV_TYPES = ['.csv', 'text/csv'];
 const NOT_CSV_MESSAGE = 'Escolha um arquivo no formato .csv.';
 
-interface TeamImportFilePickerProps {
+interface CsvFilePickerProps {
+  id: string;
   message: string | null;
   onFile: (file: File) => Promise<void>;
 }
 
-export function TeamImportFilePicker({
-  message,
-  onFile,
-}: Readonly<TeamImportFilePickerProps>): ReactElement {
+export function CsvFilePicker({ id, message, onFile }: Readonly<CsvFilePickerProps>): ReactElement {
   const [fileName, setFileName] = useState<string | null>(null);
   const [isRejected, setIsRejected] = useState(false);
   const shownMessage = isRejected ? NOT_CSV_MESSAGE : message;
@@ -30,7 +29,7 @@ export function TeamImportFilePicker({
   return (
     <div className="flex flex-col gap-3">
       <FileDropZone
-        id="team-import-file"
+        id={id}
         isLarge
         acceptedTypes={CSV_TYPES}
         title={fileName ?? 'Arraste o arquivo CSV aqui'}
@@ -43,11 +42,7 @@ export function TeamImportFilePicker({
         onFiles={handleFiles}
         onRejected={() => setIsRejected(true)}
       />
-      {shownMessage ? (
-        <p role="alert" className="rounded-xl bg-danger/10 p-4 text-sm font-semibold text-danger">
-          {shownMessage}
-        </p>
-      ) : null}
+      {shownMessage ? <ErrorAlert text={shownMessage} /> : null}
     </div>
   );
 }
