@@ -20,6 +20,10 @@ const OPERATION_MESSAGES = {
   },
   'team-deleted': { title: 'Time excluído', description: 'O time foi removido com sucesso.' },
   'match-created': { title: 'Partida criada', description: 'A partida foi agendada com sucesso.' },
+  'matches-imported': {
+    title: 'Partidas cadastradas',
+    description: 'As partidas do arquivo foram agendadas com sucesso.',
+  },
   'match-updated': {
     title: 'Partida atualizada',
     description: 'As alterações da partida foram salvas.',
