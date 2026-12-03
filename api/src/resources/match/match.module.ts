@@ -6,6 +6,7 @@ import { MatchGroupModule } from '../match-group/match-group.module';
 import { TeamModule } from '../team/team.module';
 import { BestPlayerPhotoController } from './controllers/best-player-photo.controller';
 import { MatchController } from './controllers/match.controller';
+import { MatchResultResetController } from './controllers/match-result-reset.controller';
 import { MatchListingController } from './controllers/match-listing.controller';
 import { MatchSuggestionController } from './controllers/match-suggestion.controller';
 import { Match } from './entities/match.entity';
@@ -19,6 +20,7 @@ import { MatchFixtureService } from './services/match-fixture.service';
 import { MatchFixtureValidator } from './services/match-fixture-validator.service';
 import { MatchMediaService } from './services/match-media.service';
 import { MatchListingService } from './services/match-listing.service';
+import { MatchResultResetService } from './services/match-result-reset.service';
 import { MatchResultService } from './services/match-result.service';
 import { MatchService } from './services/match.service';
 import { MatchSlugService } from './services/match-slug.service';
@@ -36,11 +38,13 @@ import { MatchSlugService } from './services/match-slug.service';
     BestPlayerPhotoController,
     MatchSuggestionController,
     MatchListingController,
+    MatchResultResetController,
   ],
   providers: [
     MatchService,
     MatchListingService,
     MatchResultService,
+    MatchResultResetService,
     BestPlayerPhotoService,
     MatchBatchService,
     BracketSuggestionService,
