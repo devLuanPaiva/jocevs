@@ -1,40 +1,15 @@
 import { parseCsv } from './csv';
+import {
+  findCategoryId,
+  findMissingColumns,
+  indexColumns,
+  readCell,
+  type ColumnIndexes,
+} from './csv-columns';
 import { MAX_IMPORT_TEAMS } from './team-import-limits';
 import type { CsvParseResult, ImportCategory, ImportDraft } from '../types';
 
 const REQUIRED_COLUMNS = ['sport', 'category', 'group', 'name', 'city'];
-
-type ColumnIndexes = Record<string, number>;
-
-function normalize(text: string): string {
-  return text.trim().toLocaleLowerCase('pt-BR');
-}
-
-function indexColumns(header: string[]): ColumnIndexes {
-  return Object.fromEntries(header.map((column, index) => [normalize(column), index]));
-}
-
-function findMissingColumns(indexes: ColumnIndexes): string[] {
-  return REQUIRED_COLUMNS.filter((column) => indexes[column] === undefined);
-}
-
-function readCell(cells: string[], indexes: ColumnIndexes, column: string): string {
-  const index = indexes[column];
-  return index === undefined ? '' : (cells[index] ?? '').trim();
-}
-
-function findCategoryId(
-  categories: ImportCategory[],
-  sport: string,
-  categoryName: string,
-): string | null {
-  const found = categories.find(
-    (category) =>
-      normalize(category.sport) === normalize(sport) &&
-      normalize(category.name) === normalize(categoryName),
-  );
-  return found?.id ?? null;
-}
 
 function toDraft(
   cells: string[],
@@ -60,7 +35,7 @@ export function parseTeamImportCsv(text: string, categories: ImportCategory[]): 
     return { ok: false, message: 'O arquivo está vazio.' };
   }
   const indexes = indexColumns(header);
-  const missing = findMissingColumns(indexes);
+  const missing = findMissingColumns(indexes, REQUIRED_COLUMNS);
   if (missing.length > 0) {
     return { ok: false, message: `Faltam colunas no arquivo: ${missing.join(', ')}.` };
   }

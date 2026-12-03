@@ -56,6 +56,7 @@ export const VALIDATION_MESSAGES = {
   groupNameRequired: 'Informe o nome do grupo.',
   groupNameTooLong: 'O nome do grupo deve ter no máximo 120 caracteres.',
   teamImportRows: 'Informe de 1 a 300 times para cadastrar.',
+  matchImportRows: 'Informe de 1 a 300 partidas para cadastrar.',
   score: 'O placar deve ser um número inteiro entre 0 e 999.',
   penalties: 'Os pênaltis devem ser um número inteiro entre 0 e 999.',
   photoIds: 'Informe os identificadores das fotos do álbum, na nova ordem.',

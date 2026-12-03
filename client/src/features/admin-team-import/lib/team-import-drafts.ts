@@ -114,7 +114,7 @@ export function groupDraftsByCategory(drafts: ImportDraft[]): CategorySection[] 
 }
 
 export function findFailedDraftKey(
-  drafts: ImportDraft[],
+  drafts: { key: string; categoryId: string | null }[],
   errorField: string | null,
 ): string | null {
   const index = Number(ROW_FIELD_PATTERN.exec(errorField ?? '')?.[1]);

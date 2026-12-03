@@ -3,22 +3,15 @@
 import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { SubmitButton } from '@/components/ui/SubmitButton';
+import { CsvFilePicker } from '@/features/admin-shell/components/CsvFilePicker';
+import { ErrorAlert } from '@/features/admin-shell/components/ErrorAlert';
 import { ADMIN_CATEGORIES_PATH } from '@/features/admin-shell/lib/admin-sections';
 import { useTeamImport } from '../hooks/use-team-import';
 import type { ImportCategory } from '../types';
 import { TeamImportCategorySection } from './TeamImportCategorySection';
-import { TeamImportFilePicker } from './TeamImportFilePicker';
 
 interface TeamImportFormProps {
   categories: ImportCategory[];
-}
-
-function ErrorMessage({ text }: { text: string }): ReactElement {
-  return (
-    <p role="alert" className="rounded-xl bg-danger/10 p-4 text-sm font-semibold text-danger">
-      {text}
-    </p>
-  );
 }
 
 export function TeamImportForm({ categories }: Readonly<TeamImportFormProps>): ReactElement {
@@ -27,7 +20,11 @@ export function TeamImportForm({ categories }: Readonly<TeamImportFormProps>): R
 
   return (
     <form action={controls.formAction} className="flex flex-col gap-5">
-      <TeamImportFilePicker message={controls.fileMessage} onFile={controls.loadFile} />
+      <CsvFilePicker
+        id="team-import-file"
+        message={controls.fileMessage}
+        onFile={controls.loadFile}
+      />
       {controls.sections.map((section) => (
         <TeamImportCategorySection
           key={section.key}
@@ -40,9 +37,9 @@ export function TeamImportForm({ categories }: Readonly<TeamImportFormProps>): R
       ))}
       <input type="hidden" name="rows" value={controls.payload} />
       {hasProblems ? (
-        <ErrorMessage text="Corrija ou remova as linhas destacadas para continuar." />
+        <ErrorAlert text="Corrija ou remova as linhas destacadas para continuar." />
       ) : null}
-      {controls.state.errorMessage ? <ErrorMessage text={controls.state.errorMessage} /> : null}
+      {controls.state.errorMessage ? <ErrorAlert text={controls.state.errorMessage} /> : null}
       <div className="sticky bottom-0 flex gap-3 border-t border-admin-line bg-admin-canvas py-3">
         <Link
           href={ADMIN_CATEGORIES_PATH}

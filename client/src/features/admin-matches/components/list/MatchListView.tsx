@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactElement } from 'react';
+import { MATCH_IMPORT_PATH } from '@/features/admin-match-import/lib/match-import-paths';
 import type { ModalityCategories } from '@/features/admin-teams/types';
 import type { ActiveFilter } from '../../lib/match-list-chips';
 import type { DayOption } from '../../lib/match-list-options';
@@ -75,12 +76,20 @@ export function MatchListView(props: Readonly<MatchListViewProps>): ReactElement
           </p>
         </div>
         {newMatchHref ? (
-          <Link
-            href={newMatchHref}
-            className="inline-flex min-h-12 items-center rounded-xl bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700"
-          >
-            Nova partida
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={MATCH_IMPORT_PATH}
+              className="inline-flex min-h-12 items-center rounded-xl border border-admin-line bg-admin-surface px-6 font-semibold hover:border-brand-500"
+            >
+              Importar de um CSV
+            </Link>
+            <Link
+              href={newMatchHref}
+              className="inline-flex min-h-12 items-center rounded-xl bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700"
+            >
+              Nova partida
+            </Link>
+          </div>
         ) : null}
       </header>
       <StatusCounters query={query} counts={counts} />
