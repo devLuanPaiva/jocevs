@@ -53,6 +53,7 @@ export async function MatchListLoader({
       activeFilters={activeFilters}
       hasAnyMatch={page.total > 0 || activeFilters.length > 0}
       newMatchHref={hasPermission(user, 'match:create') ? newMatchHref : null}
+      canResetResults={hasPermission(user, 'match:reset-scores')}
     />
   );
 }
