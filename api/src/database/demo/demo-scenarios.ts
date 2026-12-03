@@ -4,7 +4,6 @@ import type { DemoProgress } from './demo-types';
 const PROGRESS_BY_CATEGORY: Record<DemoSport, Record<string, DemoProgress>> = {
   HANDBALL: {
     'Adulto Masculino': 'FINISHED',
-    'Adulto Feminino': 'BRACKET_READY',
     'Sub-18 Feminino': 'GROUPS_DONE',
     'Cadete Masculino': 'PARTIAL',
     'Sub-18 Masculino': 'PARTIAL',
