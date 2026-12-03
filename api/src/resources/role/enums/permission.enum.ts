@@ -3,6 +3,7 @@ export enum Permission {
   TEAM_MANAGE = 'team:manage',
   MATCH_CREATE = 'match:create',
   MATCH_RECORD_SCORE = 'match:record-score',
+  MATCH_RESET_SCORES = 'match:reset-scores',
   PHOTO_UPLOAD = 'photo:upload',
   PHOTO_DELETE = 'photo:delete',
   LIVE_MANAGE = 'live:manage',
