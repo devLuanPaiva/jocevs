@@ -16,11 +16,13 @@ interface ConfirmDeleteDialogProps {
   title: string;
   description: string;
   confirmLabel: string;
+  pendingLabel?: string;
   action: (previous: FormErrorState) => Promise<FormErrorState>;
 }
 
 interface DialogActionsProps {
   confirmLabel: string;
+  pendingLabel: string;
   isPending: boolean;
   cancelRef: RefObject<HTMLButtonElement | null>;
   onCancel: () => void;
@@ -31,6 +33,7 @@ const SECONDARY_BUTTON_CLASS =
 
 function DialogActions({
   confirmLabel,
+  pendingLabel,
   isPending,
   cancelRef,
   onCancel,
@@ -46,7 +49,7 @@ function DialogActions({
       >
         Cancelar
       </button>
-      <SubmitButton variant="danger" pendingLabel="Excluindo…">
+      <SubmitButton variant="danger" pendingLabel={pendingLabel}>
         {confirmLabel}
       </SubmitButton>
     </div>
@@ -86,6 +89,7 @@ export function ConfirmDeleteDialog({
   title,
   description,
   confirmLabel,
+  pendingLabel = 'Excluindo…',
   action,
 }: Readonly<ConfirmDeleteDialogProps>): ReactElement {
   const titleId = useId();
@@ -122,6 +126,7 @@ export function ConfirmDeleteDialog({
           ) : null}
           <DialogActions
             confirmLabel={confirmLabel}
+            pendingLabel={pendingLabel}
             isPending={isPending}
             cancelRef={cancelRef}
             onCancel={close}

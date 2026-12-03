@@ -10,6 +10,7 @@ const DESCRIPTIONS: Record<Permission, string> = {
   [Permission.TEAM_MANAGE]: 'Gerenciar categorias, grupos e times',
   [Permission.MATCH_CREATE]: 'Criar, editar e excluir partidas',
   [Permission.MATCH_RECORD_SCORE]: 'Lançar, corrigir e finalizar placares',
+  [Permission.MATCH_RESET_SCORES]: 'Restaurar os placares de todas as partidas',
   [Permission.PHOTO_UPLOAD]: 'Enviar fotos',
   [Permission.PHOTO_DELETE]: 'Excluir e reordenar as fotos da galeria',
   [Permission.LIVE_MANAGE]: 'Gerenciar as transmissões ao vivo e a seção da live no site',

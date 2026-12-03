@@ -194,6 +194,7 @@ Catálogo inicial (formato `recurso:ação`; o sistema define, ninguém cria nov
 | `team:manage` | Categorias, grupos e times |
 | `match:create` | Criar/editar/excluir partidas |
 | `match:record-score` | Lançar, corrigir e finalizar placar, pênaltis, melhor jogador |
+| `match:reset-scores` | Restaurar os placares de todas as partidas (só Admin) |
 | `photo:upload` | Enviar fotos |
 | `photo:delete` | Excluir/reordenar fotos da galeria |
 | `live:manage` | Cadastrar lives, escolher a ativa e ligar/desligar a seção (só Admin) |
@@ -209,6 +210,7 @@ Catálogo inicial (formato `recurso:ação`; o sistema define, ninguém cria nov
 | `team:manage` | ✔ | ✔ | | |
 | `match:create` | ✔ | ✔ | | |
 | `match:record-score` | ✔ | ✔ | ✔ | |
+| `match:reset-scores` | ✔ | | | |
 | `photo:upload` | ✔ | ✔ | ✔ | ✔ |
 | `photo:delete` | ✔ | ✔ | | ✔ |
 | `live:manage` | ✔ | | | |
@@ -217,4 +219,4 @@ Catálogo inicial (formato `recurso:ação`; o sistema define, ninguém cria nov
 | `user:manage-permissions` | ✔ | | | |
 
 ## Volume estimado (ordem de grandeza)
-11 categorias com campeonato (7 handebol + 4 futsal); o vôlei de areia é só galeria. Com grupos e mata-mata, a edição deve ter algumas dezenas a poucas centenas de partidas, volume pequeno para qualquer banco relacional.
+10 categorias com campeonato (6 handebol + 4 futsal); o vôlei de areia é só galeria. Com grupos e mata-mata, a edição deve ter algumas dezenas a poucas centenas de partidas, volume pequeno para qualquer banco relacional.

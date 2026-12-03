@@ -13,8 +13,8 @@ import { escapeLikeText } from '../../../common/database/text-search';
 import { Match } from '../entities/match.entity';
 import type { CourtLocation } from '../enums/court-location.enum';
 import {
+  MatchResultType,
   MatchStatus,
-  type MatchResultType,
   type MatchRound,
   type MatchStage,
 } from '../enums/match.enums';
@@ -148,6 +148,27 @@ export class MatchRepository {
 
   public saveResult(id: string, result: MatchResultRecord): Promise<unknown> {
     return this.repository.update({ id }, { ...result, status: MatchStatus.FINALIZED });
+  }
+
+  public async resetFinalizedResults(): Promise<number> {
+    const outcome = await this.repository.update(
+      { status: MatchStatus.FINALIZED },
+      {
+        status: MatchStatus.SCHEDULED,
+        resultType: MatchResultType.PLAYED,
+        scoreA: null,
+        scoreB: null,
+        penaltiesA: null,
+        penaltiesB: null,
+        winnerId: null,
+        finalizedById: null,
+        finalizedAt: null,
+        bestPlayerName: null,
+        bestPlayerPhotoKey: null,
+        bestPlayerTeamId: null,
+      },
+    );
+    return outcome.affected ?? 0;
   }
 
   public updateBestPlayerPhoto(id: string, photoKey: string | null): Promise<unknown> {

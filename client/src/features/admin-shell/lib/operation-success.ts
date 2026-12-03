@@ -32,6 +32,10 @@ const OPERATION_MESSAGES = {
     title: 'Partida excluída',
     description: 'A partida foi removida com sucesso.',
   },
+  'match-results-reset': {
+    title: 'Placares restaurados',
+    description: 'Os resultados lançados foram apagados e as partidas voltaram a ser agendadas.',
+  },
   'matches-confirmed': {
     title: 'Partidas confirmadas',
     description: 'As partidas selecionadas foram salvas na programação.',

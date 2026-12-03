@@ -14,6 +14,7 @@ import { MatchCards } from './MatchCards';
 import { MatchListEmpty } from './MatchListEmpty';
 import { MatchSearch } from './MatchSearch';
 import { MatchesTable } from './MatchesTable';
+import { ResetMatchResultsButton } from './ResetMatchResultsButton';
 import { StatusCounters } from './StatusCounters';
 import { ViewToggle } from './ViewToggle';
 
@@ -26,6 +27,7 @@ export interface MatchListViewProps {
   activeFilters: ActiveFilter[];
   hasAnyMatch: boolean;
   newMatchHref: string | null;
+  canResetResults: boolean;
 }
 
 function ResultsFrame({
@@ -62,7 +64,7 @@ function ResultsFrame({
 }
 
 export function MatchListView(props: Readonly<MatchListViewProps>): ReactElement {
-  const { query, counts, modalities, days, activeFilters, newMatchHref } = props;
+  const { query, counts, modalities, days, activeFilters, newMatchHref, canResetResults } = props;
   const filterFields = toFormFields(query, ['categoryId', 'stage', 'day']);
   const searchFields = toFormFields(query, ['search']);
   const selectableFilters = activeFilters.filter(({ key }) => key !== 'search').length;
@@ -76,7 +78,8 @@ export function MatchListView(props: Readonly<MatchListViewProps>): ReactElement
           </p>
         </div>
         {newMatchHref ? (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {canResetResults ? <ResetMatchResultsButton /> : null}
             <Link
               href={MATCH_IMPORT_PATH}
               className="inline-flex min-h-12 items-center rounded-xl border border-admin-line bg-admin-surface px-6 font-semibold hover:border-brand-500"

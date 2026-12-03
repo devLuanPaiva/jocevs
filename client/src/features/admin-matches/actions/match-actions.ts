@@ -4,6 +4,7 @@ import { redirectToSuccess } from '@/features/admin-shell/lib/redirect-to-succes
 import { refreshChampionshipData } from '@/features/admin-teams/lib/refresh-championship-data';
 import { submitAdminRequest } from '@/lib/api/submit-admin-request';
 import type { FormErrorState } from '@/lib/forms/form-errors';
+import { ADMIN_MATCHES_PATH } from '@/features/admin-shell/lib/admin-sections';
 import { categoryMatchesPath } from '../lib/admin-match-paths';
 import {
   parseMatchForm,
@@ -58,4 +59,13 @@ export async function deleteMatchAction({
   }
   refreshChampionshipData();
   redirectToSuccess('match-deleted', categoryMatchesPath(categoryId));
+}
+
+export async function resetMatchResultsAction(): Promise<FormErrorState> {
+  const failure = await submitAdminRequest('/match-result-resets', { method: 'POST' });
+  if (failure) {
+    return failure;
+  }
+  refreshChampionshipData();
+  redirectToSuccess('match-results-reset', ADMIN_MATCHES_PATH);
 }

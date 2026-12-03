@@ -136,3 +136,25 @@ describe('MatchRepository', () => {
     );
   });
 });
+
+describe('MatchRepository.resetFinalizedResults', () => {
+  it('returns finalized matches to a schedulable state the database accepts and counts them', async () => {
+    const { repository, typeorm } = createFixture();
+    typeorm.update.mockResolvedValue({ affected: 3 });
+
+    const matchesReset = await repository.resetFinalizedResults();
+
+    expect(matchesReset).toBe(3);
+    expect(typeorm.update).toHaveBeenCalledWith(
+      { status: MatchStatus.FINALIZED },
+      expect.objectContaining({
+        status: MatchStatus.SCHEDULED,
+        resultType: MatchResultType.PLAYED,
+        scoreA: null,
+        winnerId: null,
+        finalizedById: null,
+        bestPlayerName: null,
+      }),
+    );
+  });
+});
