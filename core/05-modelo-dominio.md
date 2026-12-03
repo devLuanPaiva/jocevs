@@ -194,6 +194,7 @@ Catálogo inicial (formato `recurso:ação`; o sistema define, ninguém cria nov
 | `team:manage` | Categorias, grupos e times |
 | `match:create` | Criar/editar/excluir partidas |
 | `match:record-score` | Lançar, corrigir e finalizar placar, pênaltis, melhor jogador |
+| `match:reset-scores` | Restaurar os placares de todas as partidas (só Admin) |
 | `photo:upload` | Enviar fotos |
 | `photo:delete` | Excluir/reordenar fotos da galeria |
 | `live:manage` | Cadastrar lives, escolher a ativa e ligar/desligar a seção (só Admin) |
@@ -209,6 +210,7 @@ Catálogo inicial (formato `recurso:ação`; o sistema define, ninguém cria nov
 | `team:manage` | ✔ | ✔ | | |
 | `match:create` | ✔ | ✔ | | |
 | `match:record-score` | ✔ | ✔ | ✔ | |
+| `match:reset-scores` | ✔ | | | |
 | `photo:upload` | ✔ | ✔ | ✔ | ✔ |
 | `photo:delete` | ✔ | ✔ | | ✔ |
 | `live:manage` | ✔ | | | |
