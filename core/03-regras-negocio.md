@@ -11,7 +11,7 @@ Itens **(a confirmar)** dependem de resposta do cliente (ver [99-perguntas-abert
 ## Campeonato (JOCEV)
 - **RN-10** Cada modalidade com campeonato (futsal, handebol) tem categorias; cada categoria é um campeonato independente.
 - **RN-11** Categorias da edição 2026:
-  - **Handebol:** 12–14 feminino · cadete feminino · cadete masculino · sub-18 feminino · sub-18 masculino · adulto feminino · adulto masculino
+  - **Handebol:** 12–14 feminino · cadete feminino · cadete masculino · sub-18 feminino · sub-18 masculino · adulto masculino
   - **Futsal (só masculino):** sub-13 · sub-15 · sub-18 · adulto (principal)
   - **Vôlei de areia** (só divulgação): dupla adulto masculino, sem times nem partidas no sistema.
 - **RN-12** Formato: **fase de grupos** seguida de **mata-mata**. A categoria pode ter **grupo único** (todos contra todos), comum no handebol quando há poucas equipes; o grupo único segue as mesmas regras de classificação.

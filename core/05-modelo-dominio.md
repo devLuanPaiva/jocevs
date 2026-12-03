@@ -219,4 +219,4 @@ Catálogo inicial (formato `recurso:ação`; o sistema define, ninguém cria nov
 | `user:manage-permissions` | ✔ | | | |
 
 ## Volume estimado (ordem de grandeza)
-11 categorias com campeonato (7 handebol + 4 futsal); o vôlei de areia é só galeria. Com grupos e mata-mata, a edição deve ter algumas dezenas a poucas centenas de partidas, volume pequeno para qualquer banco relacional.
+10 categorias com campeonato (6 handebol + 4 futsal); o vôlei de areia é só galeria. Com grupos e mata-mata, a edição deve ter algumas dezenas a poucas centenas de partidas, volume pequeno para qualquer banco relacional.
