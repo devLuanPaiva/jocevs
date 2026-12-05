@@ -1,29 +1,17 @@
 import { cache } from 'react';
-import { fetchApiCountedPage, fetchApiPage } from '@/lib/api/server-fetch';
+import { fetchApiCountedPage } from '@/lib/api/server-fetch';
 import { nextOffsetOf } from '@/lib/pagination/load-more';
 import { collectUntilFound } from '../lib/collect-until-found';
 import { toGalleryImages } from '../lib/gallery-images';
 import { PHOTOS_PER_PAGE } from '../lib/photos-per-page';
-import type { GalleryImage, GalleryPage, GalleryPhoto, GallerySummary } from '../types';
+import type { GalleryPage, GalleryPhoto, GallerySummary } from '../types';
 
-const MAX_GALLERY_PHOTOS = 500;
 const EMPTY_SUMMARY: GallerySummary = { photoCount: 0, coverPhotoKey: null };
 const EMPTY_PAGE: GalleryPage = { items: [], total: 0, nextOffset: null };
 
 function photosPath(subEventId: string): string {
   return `/sub-events/${encodeURIComponent(subEventId)}/photos`;
 }
-
-export const getSubEventImages = cache(async (subEventId: string): Promise<GalleryImage[]> => {
-  try {
-    const photos = await fetchApiPage<GalleryPhoto>(
-      `${photosPath(subEventId)}?limit=${MAX_GALLERY_PHOTOS}`,
-    );
-    return toGalleryImages(photos);
-  } catch {
-    return [];
-  }
-});
 
 export async function getGalleryPage(
   subEventId: string,

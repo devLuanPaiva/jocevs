@@ -1,26 +1,33 @@
 'use client';
 
 import { useState, type ReactElement } from 'react';
+import { LoadMoreFooter } from '@/components/ui/LoadMoreFooter';
+import { useLoadMore } from '@/lib/pagination/use-load-more';
 import { usePhotoSelection } from '../hooks/use-photo-selection';
 import { findImageIndex } from '../lib/find-image';
-import type { GalleryImage } from '../types';
+import { photosShownLabel } from '../lib/photo-count-label';
+import type { GalleryPage } from '../types';
 import { GalleryThumb } from './GalleryThumb';
 import { GalleryToolbar } from './GalleryToolbar';
 import { PhotoLightbox } from './PhotoLightbox';
 
 interface PhotoGalleryProps {
-  images: GalleryImage[];
+  initialPage: GalleryPage;
+  loadPage: (offset: number) => Promise<GalleryPage | null>;
   fileBase: string;
   shareText: string;
   initialPhotoId?: string | null;
 }
 
 export function PhotoGallery({
-  images,
+  initialPage,
+  loadPage,
   fileBase,
   shareText,
   initialPhotoId = null,
 }: Readonly<PhotoGalleryProps>): ReactElement {
+  const gallery = useLoadMore(initialPage, loadPage);
+  const images = gallery.items;
   const [openIndex, setOpenIndex] = useState<number | null>(() =>
     findImageIndex(images, initialPhotoId),
   );
@@ -44,7 +51,7 @@ export function PhotoGallery({
             <GalleryThumb
               image={image}
               position={index + 1}
-              total={images.length}
+              total={gallery.total}
               isSelecting={selection.isSelecting}
               isSelected={selection.selectedIds.has(image.id)}
               onActivate={() =>
@@ -54,6 +61,13 @@ export function PhotoGallery({
           </li>
         ))}
       </ul>
+      <LoadMoreFooter
+        summary={photosShownLabel(images.length, gallery.total)}
+        hasMore={gallery.hasMore}
+        isLoading={gallery.isLoading}
+        hasFailed={gallery.hasFailed}
+        onLoadMore={gallery.loadMore}
+      />
       <PhotoLightbox
         images={images}
         fileBase={fileBase}

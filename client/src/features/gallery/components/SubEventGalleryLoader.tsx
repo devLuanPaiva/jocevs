@@ -7,7 +7,8 @@ import { getEditionSubEvents } from '@/features/schedule/services/get-edition-su
 import { FESTIVAL_YEAR } from '@/lib/config/festival';
 import { readSharedPhotoId } from '@/lib/share/share-links';
 import { GALLERY_PATH } from '../lib/gallery-paths';
-import { getSubEventImages } from '../services/get-gallery';
+import { loadMoreGalleryImagesAction } from '../actions/load-more-gallery-images';
+import { getGalleryThrough } from '../services/get-gallery';
 import { GallerySection } from './GallerySection';
 import { PhotoGallery } from './PhotoGallery';
 
@@ -27,12 +28,12 @@ export async function SubEventGalleryLoader({
   if (!subEvent) {
     notFound();
   }
-  const images = await getSubEventImages(subEvent.id);
+  const page = await getGalleryThrough(subEvent.id, sharedPhotoId);
   return (
     <>
       <PageHero eyebrow="Galeria" title={subEvent.name} />
       <GallerySection label={`Fotos de ${subEvent.name}`}>
-        {images.length === 0 ? (
+        {page.items.length === 0 ? (
           <EmptyState
             icon="image"
             title="Ainda não há fotos deste evento"
@@ -40,7 +41,8 @@ export async function SubEventGalleryLoader({
           />
         ) : (
           <PhotoGallery
-            images={images}
+            initialPage={page}
+            loadPage={loadMoreGalleryImagesAction.bind(null, subEvent.id)}
             fileBase="festividade-vicosa"
             shareText={`Foto de ${subEvent.name}`}
             initialPhotoId={sharedPhotoId}
