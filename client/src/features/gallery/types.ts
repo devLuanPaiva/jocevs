@@ -1,3 +1,5 @@
+import type { LoadedItems } from '@/lib/pagination/load-more';
+
 export interface GalleryPhoto {
   id: string;
   subEventId: string;
@@ -16,3 +18,5 @@ export interface GalleryImage {
   thumbUrl: string;
   largeUrl: string;
 }
+
+export type GalleryPage = LoadedItems<GalleryImage>;
