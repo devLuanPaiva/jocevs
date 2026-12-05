@@ -4,9 +4,11 @@ import { imageUploadInterceptor, ONE_MINUTE_IN_MILLISECONDS } from './image-uplo
 
 const UPLOAD_ENDPOINT_LIMIT = 20;
 
-export const ImageUploadEndpoint = (): MethodDecorator =>
+export const ImageUploadEndpoint = (
+  requestsPerMinute: number = UPLOAD_ENDPOINT_LIMIT,
+): MethodDecorator =>
   applyDecorators(
     UseGuards(ThrottlerGuard),
-    Throttle({ default: { limit: UPLOAD_ENDPOINT_LIMIT, ttl: ONE_MINUTE_IN_MILLISECONDS } }),
+    Throttle({ default: { limit: requestsPerMinute, ttl: ONE_MINUTE_IN_MILLISECONDS } }),
     UseInterceptors(imageUploadInterceptor),
   );
