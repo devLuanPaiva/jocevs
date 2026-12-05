@@ -3,6 +3,16 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { Photo } from '../entities/photo.entity';
 
+export interface PhotoWindow {
+  offset: number;
+  limit: number;
+}
+
+export interface PhotoPage {
+  photos: Photo[];
+  total: number;
+}
+
 export interface PhotoRecord {
   subEventId: string;
   storageKey: string;
@@ -18,6 +28,16 @@ export class PhotoRepository {
       where: { subEventId },
       order: { sortOrder: 'ASC', createdAt: 'ASC', id: 'ASC' },
     });
+  }
+
+  public async findPageBySubEvent(subEventId: string, window: PhotoWindow): Promise<PhotoPage> {
+    const [photos, total] = await this.repository.findAndCount({
+      where: { subEventId },
+      order: { sortOrder: 'ASC', createdAt: 'ASC', id: 'ASC' },
+      skip: window.offset,
+      take: window.limit,
+    });
+    return { photos, total };
   }
 
   public findById(id: string): Promise<Photo | null> {
