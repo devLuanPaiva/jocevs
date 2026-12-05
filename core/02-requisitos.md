@@ -18,7 +18,7 @@ Prioridade: **P1** = MVP (no ar antes de 4/12) · **P2** = desejável · **P3** 
 | RF-11 | Compartilhar partida ou foto por link (WhatsApp): botão de compartilhar na partida e em cada foto; o link mostra uma prévia com título, descrição e imagem (cartão do placar ou a própria foto) | P2 |
 | RF-12 | Favoritar time e ver "meus times" (sem login, salvo no aparelho) | P3 |
 | RF-13 | Interações com o público (a definir: enquete, palpite…). Envio de fotos pelo público está fora de escopo. | P3 |
-| RF-14 | Baixar as fotos da galeria, uma a uma (no visualizador) ou várias de uma vez (selecionar e baixar); o arquivo baixado leva um nome legível | P1 |
+| RF-14 | Baixar as fotos da galeria, uma a uma (no visualizador) ou várias de uma vez (selecionar e baixar); o arquivo baixado leva um nome legível e vem em PNG (convertido do WebP guardado, sem nova perda de qualidade) | P1 |
 | RF-15 | Seção de **transmissão ao vivo** na landing page, com moldura no estilo do site: arte de preview e contagem regressiva até o início, e o player do YouTube sempre disponível enquanto a seção estiver ligada; o visitante pode expandir o player | P1 |
 
 ## Funcionais — painel administrativo
