@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormErrorState } from '@/lib/forms/form-errors';
 import { resizeForUpload } from '@/lib/images/resize-for-upload';
-import { processUploadQueue } from '../lib/process-upload-queue';
+import { processUploadQueue, waitMilliseconds, type QueueEntry } from '../lib/process-upload-queue';
 import type { UploadItem } from '../types';
 
 type UploadAction = (formData: FormData) => Promise<FormErrorState>;
@@ -10,6 +10,10 @@ interface PhotoUploadQueue {
   items: UploadItem[];
   isRunning: boolean;
   start: (files: File[]) => void;
+}
+
+function toWaitingItem({ id, file }: QueueEntry): UploadItem {
+  return { id, name: file.name, status: 'waiting', message: null };
 }
 
 export function usePhotoUploadQueue(upload: UploadAction): PhotoUploadQueue {
@@ -21,18 +25,14 @@ export function usePhotoUploadQueue(upload: UploadAction): PhotoUploadQueue {
   };
 
   const start = (files: File[]): void => {
-    const queued = files.map((file, index) => ({
-      id: index,
-      name: file.name,
-      status: 'waiting' as const,
-      message: null,
-    }));
-    setItems(queued);
+    const entries = files.map((file, id) => ({ id, file }));
+    setItems(entries.map(toWaitingItem));
     setIsRunning(true);
-    void processUploadQueue(files, 0, {
+    void processUploadQueue(entries, {
       resize: resizeForUpload,
       upload,
       onChange: update,
+      wait: waitMilliseconds,
     }).finally(() => setIsRunning(false));
   };
 
