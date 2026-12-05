@@ -15,12 +15,15 @@ const STATUS_CLASSES: Record<UploadStatus, string> = {
   failed: 'text-danger',
 };
 
+const VISIBLE_STATUSES: ReadonlySet<UploadStatus> = new Set(['uploading', 'failed']);
+
 interface UploadQueueListProps {
   items: UploadItem[];
 }
 
 export function UploadQueueList({ items }: Readonly<UploadQueueListProps>): ReactElement | null {
-  if (items.length === 0) {
+  const visibleItems = items.filter((item) => VISIBLE_STATUSES.has(item.status));
+  if (visibleItems.length === 0) {
     return null;
   }
   return (
@@ -28,7 +31,7 @@ export function UploadQueueList({ items }: Readonly<UploadQueueListProps>): Reac
       aria-live="polite"
       className="flex flex-col divide-y divide-admin-line rounded-xl border border-admin-line bg-admin-surface"
     >
-      {items.map((item) => (
+      {visibleItems.map((item) => (
         <li key={item.id} className="flex flex-col gap-1 px-4 py-3 text-sm">
           <div className="flex items-center justify-between gap-3">
             <span className="truncate font-semibold">{item.name}</span>
