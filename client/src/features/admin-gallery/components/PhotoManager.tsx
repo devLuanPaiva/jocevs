@@ -6,8 +6,8 @@ import {
   uploadSubEventPhotoAction,
 } from '../actions/photo-actions';
 import { getSubEventPhotos } from '../services/get-gallery-data';
-import type { SubEventPhoto } from '../types';
-import { PhotoGrid, type GridPhoto } from './PhotoGrid';
+import type { GridPhoto, SubEventPhoto } from '../types';
+import { PhotoGrid } from './PhotoGrid';
 import { PhotoUploader } from './PhotoUploader';
 
 interface PhotoManagerProps {
