@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import type { ReactElement } from 'react';
 import type { GridPhoto } from '../types';
-import { THUMBNAIL_SIZE } from './PhotoCard';
+import { THUMBNAIL_SIZE } from './PhotoHandle';
 
 interface ReadOnlyPhotoProps {
   photo: GridPhoto;

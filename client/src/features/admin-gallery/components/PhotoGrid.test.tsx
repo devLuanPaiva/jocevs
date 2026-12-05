@@ -42,6 +42,17 @@ function renderGrid(
 }
 
 describe('PhotoGrid', () => {
+  it('marks only the first photo as the album cover, and follows it when the order changes', async () => {
+    renderGrid(page(['a', 'b', 'c'], 3, null), vi.fn().mockResolvedValue(OK));
+
+    expect(screen.getAllByText('Capa')).toHaveLength(1);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Depois ›' })[0] as HTMLElement);
+
+    await waitFor(() => expect(shownIds()).toEqual(['b', 'a', 'c']));
+    const cover = screen.getByText('Capa').closest('li');
+    expect(cover?.querySelector('img')?.getAttribute('src')).toBe(photoUrl('b'));
+  });
+
   it('moves the photo on the screen once the api accepts the new order', async () => {
     const reorderAction = vi.fn().mockResolvedValue(OK);
     renderGrid(page(['a', 'b', 'c'], 3, null), reorderAction);
