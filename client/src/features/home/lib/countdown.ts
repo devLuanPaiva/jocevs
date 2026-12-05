@@ -3,8 +3,6 @@ const SECONDS_PER_MINUTE = 60;
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
 
-export const FIRST_GAME_AT = new Date('2026-12-04T08:00:00-03:00');
-
 export interface Countdown {
   days: number;
   hours: number;

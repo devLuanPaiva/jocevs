@@ -2,7 +2,6 @@ import type { ReactElement } from 'react';
 import { RevealText } from '@/components/motion/RevealText';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { SparkleField } from '@/components/ui/SparkleField';
-import { CountdownPanel } from './CountdownPanel';
 import { HeroParallax } from './HeroParallax';
 import { LogoStage } from './LogoStage';
 import { HeroInstallButton } from './HeroInstallButton';
@@ -34,7 +33,6 @@ export function HeroSection(): ReactElement {
         </div>
         <div className="order-1 flex flex-col gap-8 lg:order-2">
           <LogoStage />
-          <CountdownPanel />
         </div>
       </HeroParallax>
       <ScrollCue />
