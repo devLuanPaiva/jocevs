@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getEditionSubEvents } from '@/features/schedule/services/get-edition-sub-events';
 import { FESTIVAL_YEAR } from '@/lib/config/festival';
 import { buildShareMetadata } from '@/lib/share/build-share-metadata';
-import { getSubEventImages } from './get-gallery';
+import { getGalleryThrough } from './get-gallery';
 
 const FALLBACK: Metadata = {
   title: 'Galeria do evento',
@@ -18,7 +18,7 @@ export async function getSubEventGalleryMetadata(
   if (!subEvent) {
     return FALLBACK;
   }
-  const images = photoId === null ? [] : await getSubEventImages(subEventId);
+  const { items: images } = await getGalleryThrough(subEventId, photoId);
   return buildShareMetadata({
     title: subEvent.name,
     description: 'Fotos da JOCEV’S.',

@@ -4,3 +4,7 @@ export function photoCountLabel(count: number): string {
   }
   return count === 1 ? '1 foto' : `${count} fotos`;
 }
+
+export function photosShownLabel(shown: number, total: number): string {
+  return `Mostrando ${shown} de ${total} fotos`;
+}

@@ -33,6 +33,7 @@ export const VALIDATION_MESSAGES = {
   search: 'A busca deve ser um texto de até 120 caracteres.',
   offset: 'O offset deve ser um número inteiro maior ou igual a 0.',
   limit: 'O limit deve ser um número inteiro maior ou igual a 1.',
+  photoLimit: 'O limit deve ser um número inteiro entre 1 e 100.',
   active: 'Informe true ou false para filtrar por usuários ativos.',
   stage: 'Selecione a fase da partida: grupos (GROUP) ou mata-mata (KNOCKOUT).',
   round: 'Selecione uma rodada válida do mata-mata.',

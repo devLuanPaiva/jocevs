@@ -3,7 +3,7 @@ import { apiError } from '../../../common/errors/api-error';
 import { MediaUploadService } from '../../../storage/services/media-upload.service';
 import type { Photo } from '../entities/photo.entity';
 import { PhotoRepository } from '../repository/photo.repository';
-import { isCompleteOrder } from '../rules/photo-order.rule';
+import { assignSortOrders, isPermutationOf } from '../rules/photo-order.rule';
 
 @Injectable()
 export class PhotoManagementService {
@@ -21,19 +21,36 @@ export class PhotoManagementService {
   public async reorder(photoIds: string[]): Promise<Photo[]> {
     const [firstId = ''] = photoIds;
     const { subEventId } = await this.findByIdOrFail(firstId);
-    const galleryPhotos = await this.photoRepository.findBySubEvent(subEventId);
-    const galleryPhotoIds = galleryPhotos.map((photo) => photo.id);
-    if (!isCompleteOrder(photoIds, galleryPhotoIds)) {
+    const window = { offset: 0, limit: photoIds.length };
+    const { photos: leadingPhotos } = await this.photoRepository.findPageBySubEvent(
+      subEventId,
+      window,
+    );
+    this.assertLeadingPhotos(photoIds, leadingPhotos);
+    await this.photoRepository.reorder(
+      assignSortOrders(
+        photoIds,
+        leadingPhotos.map((photo) => photo.sortOrder),
+      ),
+    );
+    return (await this.photoRepository.findPageBySubEvent(subEventId, window)).photos;
+  }
+
+  private assertLeadingPhotos(photoIds: string[], leadingPhotos: Photo[]): void {
+    if (
+      !isPermutationOf(
+        photoIds,
+        leadingPhotos.map((photo) => photo.id),
+      )
+    ) {
       throw new BadRequestException(
         apiError(
           'PHOTO_ORDER_INVALID',
-          'A lista deve conter todas as fotos da galeria do sub-evento, sem repetir nenhuma.',
+          'A lista deve conter as primeiras fotos da galeria do sub-evento, em sequência e sem repetir nenhuma.',
           'photoIds',
         ),
       );
     }
-    await this.photoRepository.reorder(photoIds);
-    return this.photoRepository.findBySubEvent(subEventId);
   }
 
   private async findByIdOrFail(id: string): Promise<Photo> {

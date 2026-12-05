@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { SubEventService } from '../../sub-event/services/sub-event.service';
-import type { Photo } from '../entities/photo.entity';
-import { PhotoRepository } from '../repository/photo.repository';
+import { PhotoRepository, type PhotoPage, type PhotoWindow } from '../repository/photo.repository';
 
 @Injectable()
 export class GalleryService {
@@ -10,8 +9,8 @@ export class GalleryService {
     private readonly photoRepository: PhotoRepository,
   ) {}
 
-  public async listPhotos(subEventId: string): Promise<Photo[]> {
+  public async listPhotos(subEventId: string, window: PhotoWindow): Promise<PhotoPage> {
     await this.subEventService.findByIdOrFail(subEventId);
-    return this.photoRepository.findBySubEvent(subEventId);
+    return this.photoRepository.findPageBySubEvent(subEventId, window);
   }
 }

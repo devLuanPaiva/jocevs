@@ -4,7 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { submitAdminRequest } from '@/lib/api/submit-admin-request';
 import { copyFileField } from '@/lib/forms/form-data';
 import { INITIAL_FORM_ERROR_STATE, type FormErrorState } from '@/lib/forms/form-errors';
+import type { LoadedItems } from '@/lib/pagination/load-more';
 import { subEventPhotosApiPath } from '../lib/photos-api-path';
+import { toGridPage } from '../lib/to-grid-photos';
+import { getSubEventPhotoPage } from '../services/get-gallery-data';
+import type { GridPhoto } from '../types';
 
 const PHOTO_FIELD = 'file';
 
@@ -37,4 +41,15 @@ export async function reorderPhotosAction(photoIds: string[]): Promise<FormError
   return finishRequest(
     await submitAdminRequest('/photos/order', { method: 'PUT', body: { photoIds } }),
   );
+}
+
+export async function loadMorePhotosAction(
+  subEventId: string,
+  offset: number,
+): Promise<LoadedItems<GridPhoto> | null> {
+  try {
+    return toGridPage(await getSubEventPhotoPage(subEventId, offset));
+  } catch {
+    return null;
+  }
 }

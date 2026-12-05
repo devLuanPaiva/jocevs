@@ -172,9 +172,9 @@ A classificação é **calculada na hora** a partir das partidas `FINALIZED` da 
 ## Galeria de fotos (RF-03, RF-26)
 | Método | Rota | Permissão | Descrição |
 |--------|------|-----------|-----------|
-| GET | `/sub-events/:subEventId/photos` | pública | Fotos do sub-evento, na ordem da galeria. Lista vazia se não há fotos. `count` traz o total (use `?limit=1` para só contar e pegar a capa) |
+| GET | `/sub-events/:subEventId/photos` | pública | Fotos do sub-evento, na ordem da galeria, **no máximo 100 por página** (`?offset=0&limit=100`; `limit` acima de 100 ou abaixo de 1 devolve 400 `VALIDATION_ERROR` no campo `limit`). Lista vazia se não há fotos. `count` traz o total e `next` aponta a página seguinte (use `?limit=1` para só contar e pegar a capa) |
 | POST | `/sub-events/:subEventId/photos` | `photo:upload` | Envia uma foto (`multipart/form-data`, campo `file`, mesmas regras da foto do time) para o fim da galeria do sub-evento. Limite de 300 envios por minuto (o painel envia lotes grandes, até 4 fotos por vez) |
-| PUT | `/photos/order` | `photo:delete` | Reordena a galeria: `{ photoIds }` com **todas** as fotos do sub-evento, na nova ordem (400 `PHOTO_ORDER_INVALID` se falta, repete ou sobra alguma). Devolve as fotos na nova ordem |
+| PUT | `/photos/order` | `photo:delete` | Reordena as **primeiras fotos** da galeria: `{ photoIds }` (até 2000) com exatamente as N primeiras fotos do sub-evento, na nova ordem, que é o que o painel já carregou. As fotos depois delas não mudam de lugar (400 `PHOTO_ORDER_INVALID` se falta, repete, pula ou sobra alguma). Devolve essas fotos na nova ordem |
 | DELETE | `/photos/:id` | `photo:delete` | Exclui a foto e apaga o arquivo do S3. 204 |
 
 Cada foto vem como `{ id, subEventId, photoKey, sortOrder, createdAt }`; a URL é `https://cdn.jocevs.com.br/{photoKey}`. A galeria é só por sub-evento: não há foto por dia nem por partida (decisão de 03/11/2026). A foto do melhor jogador continua na partida (`/matches/:id/best-player/photo`).

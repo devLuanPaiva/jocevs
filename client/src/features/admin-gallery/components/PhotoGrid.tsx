@@ -1,99 +1,38 @@
 'use client';
 
-import Image from 'next/image';
-import { startTransition, useActionState, type ReactElement } from 'react';
+import { startTransition, type ReactElement } from 'react';
 import { EmptyState } from '@/components/feedback/EmptyState';
-import { ConfirmDeleteDialog } from '@/components/ui/ConfirmDeleteDialog';
-import { INITIAL_FORM_ERROR_STATE, type FormErrorState } from '@/lib/forms/form-errors';
+import { LoadMoreFooter } from '@/components/ui/LoadMoreFooter';
+import { photosShownLabel } from '@/features/gallery/lib/photo-count-label';
+import type { FormErrorState } from '@/lib/forms/form-errors';
+import type { LoadedItems } from '@/lib/pagination/load-more';
+import { usePhotoGrid } from '../hooks/use-photo-grid';
 import { movePhoto } from '../lib/move-photo';
-
-const THUMBNAIL_SIZE = 320;
-const MOVE_BUTTON_CLASS =
-  'inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-admin-line bg-admin-surface text-sm font-semibold transition-colors hover:border-brand-500 disabled:cursor-not-allowed disabled:opacity-60';
-
-export interface GridPhoto {
-  id: string;
-  url: string;
-}
+import type { GridPhoto } from '../types';
+import { PhotoCard } from './PhotoCard';
+import { ReadOnlyPhoto } from './ReadOnlyPhoto';
 
 interface PhotoGridProps {
-  photos: GridPhoto[];
+  initialPage: LoadedItems<GridPhoto>;
+  loadPage: (offset: number) => Promise<LoadedItems<GridPhoto> | null>;
   canManage: boolean;
   reorderAction: (photoIds: string[]) => Promise<FormErrorState>;
   deleteAction: (photoId: string) => Promise<FormErrorState>;
 }
 
-interface PhotoCardProps {
-  photo: GridPhoto;
-  position: number;
-  isFirst: boolean;
-  isLast: boolean;
-  isBusy: boolean;
-  onMove: (offset: number) => void;
-  deleteAction: PhotoGridProps['deleteAction'];
-}
-
-function PhotoCard({
-  photo,
-  position,
-  isFirst,
-  isLast,
-  isBusy,
-  onMove,
-  deleteAction,
-}: Readonly<PhotoCardProps>): ReactElement {
-  return (
-    <li className="flex flex-col gap-2 rounded-2xl border border-admin-line bg-admin-surface p-2">
-      <Image
-        src={photo.url}
-        alt={`Foto ${position}`}
-        width={THUMBNAIL_SIZE}
-        height={THUMBNAIL_SIZE}
-        unoptimized
-        className="aspect-square w-full rounded-xl bg-admin-canvas object-cover"
-      />
-      <div className="flex gap-2">
-        <button
-          type="button"
-          disabled={isFirst || isBusy}
-          onClick={() => onMove(-1)}
-          className={MOVE_BUTTON_CLASS}
-        >
-          ‹ Antes
-        </button>
-        <button
-          type="button"
-          disabled={isLast || isBusy}
-          onClick={() => onMove(1)}
-          className={MOVE_BUTTON_CLASS}
-        >
-          Depois ›
-        </button>
-      </div>
-      <ConfirmDeleteDialog
-        triggerLabel="Excluir foto"
-        title={`Excluir a foto ${position}?`}
-        description="A foto some da galeria e os arquivos são apagados. Esta ação não pode ser desfeita."
-        confirmLabel="Excluir foto"
-        action={() => deleteAction(photo.id)}
-      />
-    </li>
-  );
-}
-
 export function PhotoGrid({
-  photos,
+  initialPage,
   canManage,
-  reorderAction,
-  deleteAction,
+  ...actions
 }: Readonly<PhotoGridProps>): ReactElement {
-  const [state, reorder, isBusy] = useActionState(
-    (_previous: FormErrorState, photoIds: string[]) => reorderAction(photoIds),
-    INITIAL_FORM_ERROR_STATE,
+  const { gallery, reorderState, isBusy, reorder, removePhoto } = usePhotoGrid(
+    initialPage,
+    actions,
   );
+  const photos = gallery.items;
   const ids = photos.map((photo) => photo.id);
 
-  if (photos.length === 0) {
+  if (gallery.total === 0) {
     return (
       <EmptyState
         tone="admin"
@@ -105,9 +44,9 @@ export function PhotoGrid({
   }
   return (
     <section aria-label="Fotos do álbum" className="flex flex-col gap-3">
-      {state.errorMessage ? (
+      {reorderState.errorMessage ? (
         <p role="alert" className="rounded-xl bg-danger/10 p-4 text-sm font-semibold text-danger">
-          {state.errorMessage}
+          {reorderState.errorMessage}
         </p>
       ) : null}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -121,22 +60,21 @@ export function PhotoGrid({
               isLast={index === photos.length - 1}
               isBusy={isBusy}
               onMove={(offset) => startTransition(() => reorder(movePhoto(ids, index, offset)))}
-              deleteAction={deleteAction}
+              deleteAction={removePhoto}
             />
           ) : (
-            <li key={photo.id}>
-              <Image
-                src={photo.url}
-                alt={`Foto ${index + 1}`}
-                width={THUMBNAIL_SIZE}
-                height={THUMBNAIL_SIZE}
-                unoptimized
-                className="aspect-square w-full rounded-xl bg-admin-canvas object-cover"
-              />
-            </li>
+            <ReadOnlyPhoto key={photo.id} photo={photo} position={index + 1} />
           ),
         )}
       </ul>
+      <LoadMoreFooter
+        tone="admin"
+        summary={photosShownLabel(photos.length, gallery.total)}
+        hasMore={gallery.hasMore}
+        isLoading={gallery.isLoading}
+        hasFailed={gallery.hasFailed}
+        onLoadMore={gallery.loadMore}
+      />
     </section>
   );
 }

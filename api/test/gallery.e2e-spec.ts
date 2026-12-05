@@ -74,16 +74,39 @@ describe('Gallery (e2e)', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    galleryService.listPhotos.mockResolvedValue([storedPhoto]);
+    galleryService.listPhotos.mockResolvedValue({ photos: [storedPhoto], total: 250 });
     photoUploadService.addToSubEvent.mockResolvedValue(storedPhoto);
     photoManagementService.reorder.mockResolvedValue([storedPhoto]);
   });
 
-  it('shows the photos of a sub-event to visitors without login', async () => {
+  it('shows the first page of photos to visitors without login, with the total', async () => {
     const response = await request(server()).get(PHOTOS_PATH);
 
     expect(response.status).toBe(200);
-    expect(galleryService.listPhotos).toHaveBeenCalledWith(SUB_EVENT_ID);
+    expect(galleryService.listPhotos).toHaveBeenCalledWith(SUB_EVENT_ID, { offset: 0, limit: 100 });
+    expect(response.body).toMatchObject({ count: 250, currentPage: 1, totalPages: 3 });
+  });
+
+  it('shows the page that was asked for and links to the next one', async () => {
+    const response = await request(server()).get(`${PHOTOS_PATH}?offset=100&limit=100`);
+
+    expect(galleryService.listPhotos).toHaveBeenCalledWith(SUB_EVENT_ID, {
+      offset: 100,
+      limit: 100,
+    });
+    expect(response.body).toMatchObject({ currentPage: 2 });
+  });
+
+  it.each([
+    { name: 'more than 100 photos in a page', query: 'limit=101', field: 'limit' },
+    { name: 'a page with no photos', query: 'limit=0', field: 'limit' },
+    { name: 'a negative offset', query: 'offset=-1', field: 'offset' },
+  ])('refuses $name', async ({ query, field }) => {
+    const response = await request(server()).get(`${PHOTOS_PATH}?${query}`);
+
+    expect(response.status).toBe(400);
+    expect((response.body as ErrorBody).errors).toMatchObject({ field });
+    expect(galleryService.listPhotos).not.toHaveBeenCalled();
   });
 
   it('requires login to upload a photo', async () => {
