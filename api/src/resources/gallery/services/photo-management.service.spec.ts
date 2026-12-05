@@ -6,26 +6,31 @@ import { PhotoManagementService } from './photo-management.service';
 const SUB_EVENT_ID = '00000000-0000-4000-8000-0000000000a1';
 const STORAGE_KEY = 'sub-events/s/photo-aaaaaaaaaaaaaaaaaaaaaaaa';
 
-function photo(id: string): Photo {
-  return { id, subEventId: SUB_EVENT_ID, storageKey: STORAGE_KEY } as Photo;
+function photo(id: string, sortOrder = 0): Photo {
+  return { id, subEventId: SUB_EVENT_ID, storageKey: STORAGE_KEY, sortOrder } as Photo;
 }
 
 function createFixture(galleryPhotoIds: string[] = ['p1', 'p2', 'p3']): {
   service: PhotoManagementService;
   repository: {
     findById: jest.Mock;
-    findBySubEvent: jest.Mock;
+    findPageBySubEvent: jest.Mock;
     remove: jest.Mock;
     reorder: jest.Mock;
   };
   media: { discard: jest.Mock };
 } {
-  const galleryPhotos = galleryPhotoIds.map(photo);
+  const galleryPhotos = galleryPhotoIds.map((id, index) => photo(id, index));
   const repository = {
     findById: jest.fn((id: string) =>
       Promise.resolve(galleryPhotos.find((item) => item.id === id) ?? null),
     ),
-    findBySubEvent: jest.fn().mockResolvedValue(galleryPhotos),
+    findPageBySubEvent: jest.fn((_subEventId: string, window: { offset: number; limit: number }) =>
+      Promise.resolve({
+        photos: galleryPhotos.slice(window.offset, window.offset + window.limit),
+        total: galleryPhotos.length,
+      }),
+    ),
     remove: jest.fn().mockResolvedValue(undefined),
     reorder: jest.fn().mockResolvedValue(undefined),
   };
@@ -58,16 +63,33 @@ describe('PhotoManagementService.remove', () => {
 });
 
 describe('PhotoManagementService.reorder', () => {
-  it('saves the new order when it holds exactly the photos of the gallery', async () => {
+  it('saves the new order of a gallery that was loaded whole', async () => {
     const { service, repository } = createFixture();
 
     await service.reorder(['p3', 'p1', 'p2']);
 
-    expect(repository.reorder).toHaveBeenCalledWith(['p3', 'p1', 'p2']);
+    expect(repository.reorder).toHaveBeenCalledWith([
+      { id: 'p3', sortOrder: 0 },
+      { id: 'p1', sortOrder: 1 },
+      { id: 'p2', sortOrder: 2 },
+    ]);
+  });
+
+  it('reorders only the first photos of a longer gallery and leaves the rest where they are', async () => {
+    const { service, repository } = createFixture(['p1', 'p2', 'p3', 'p4', 'p5']);
+
+    await service.reorder(['p2', 'p1', 'p3']);
+
+    expect(repository.reorder).toHaveBeenCalledWith([
+      { id: 'p2', sortOrder: 0 },
+      { id: 'p1', sortOrder: 1 },
+      { id: 'p3', sortOrder: 2 },
+    ]);
   });
 
   it.each([
-    { name: 'leaves a photo out', ordered: ['p1', 'p2'] },
+    { name: 'skips a photo in the middle of the gallery', ordered: ['p1', 'p3'] },
+    { name: 'starts after the first photo', ordered: ['p2', 'p3'] },
     { name: 'repeats a photo', ordered: ['p1', 'p1', 'p2'] },
     { name: 'brings a photo from another sub-event', ordered: ['p1', 'p2', 'other'] },
   ])('refuses an order that $name and changes nothing', async ({ ordered }) => {

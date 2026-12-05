@@ -2,6 +2,7 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { Photo } from '../entities/photo.entity';
+import type { PhotoPosition } from '../rules/photo-order.rule';
 
 export interface PhotoWindow {
   offset: number;
@@ -22,13 +23,6 @@ export interface PhotoRecord {
 @Injectable()
 export class PhotoRepository {
   public constructor(@InjectRepository(Photo) private readonly repository: Repository<Photo>) {}
-
-  public findBySubEvent(subEventId: string): Promise<Photo[]> {
-    return this.repository.find({
-      where: { subEventId },
-      order: { sortOrder: 'ASC', createdAt: 'ASC', id: 'ASC' },
-    });
-  }
 
   public async findPageBySubEvent(subEventId: string, window: PhotoWindow): Promise<PhotoPage> {
     const [photos, total] = await this.repository.findAndCount({
@@ -56,9 +50,9 @@ export class PhotoRepository {
     return this.repository.delete({ id });
   }
 
-  public reorder(orderedIds: string[]): Promise<void> {
+  public reorder(positions: PhotoPosition[]): Promise<void> {
     return this.repository.manager.transaction(async (manager) => {
-      for (const [sortOrder, id] of orderedIds.entries()) {
+      for (const { id, sortOrder } of positions) {
         await manager.update(Photo, { id }, { sortOrder });
       }
     });

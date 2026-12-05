@@ -1,7 +1,7 @@
-import { assignSortOrders, isCompleteOrder } from './photo-order.rule';
+import { assignSortOrders, isPermutationOf } from './photo-order.rule';
 
-describe('isCompleteOrder', () => {
-  const galleryPhotoIds = ['a', 'b', 'c'];
+describe('isPermutationOf', () => {
+  const photoIds = ['a', 'b', 'c'];
 
   it.each([
     { name: 'accepts the same photos in another order', ordered: ['c', 'a', 'b'], expected: true },
@@ -10,7 +10,7 @@ describe('isCompleteOrder', () => {
     { name: 'refuses a repeated photo', ordered: ['a', 'a', 'b'], expected: false },
     { name: 'refuses extra photos', ordered: ['a', 'b', 'c', 'd'], expected: false },
   ])('$name', ({ ordered, expected }) => {
-    expect(isCompleteOrder(ordered, galleryPhotoIds)).toBe(expected);
+    expect(isPermutationOf(ordered, photoIds)).toBe(expected);
   });
 });
 
