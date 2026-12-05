@@ -1,9 +1,12 @@
-import { Controller, Get, Param, Post } from '@nestjs/common';
+import { Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ParseIdPipe } from '../../../common/pipes/parse-id.pipe';
 import { ImageUploadEndpoint } from '../../../storage/upload/upload-decorators';
 import { Public, RequirePermission } from '../../auth/decorators/decorators';
 import { Permission } from '../../role/enums/permission.enum';
 import { UploadedPhoto } from '../decorators/uploaded-photo.decorator';
+import { DEFAULT_PAGE_LIMIT } from '../../../interceptors/pagination';
+import { ListPhotosQueryDto } from '../dto/list-photos-query.dto';
+import type { PhotoPageDto } from '../dto/photo-page.dto';
 import type { PhotoResponseDto } from '../dto/photo-response.dto';
 import { toPhotoResponse } from '../mappers/photo-response.mapper';
 import { GalleryService } from '../services/gallery.service';
@@ -23,8 +26,13 @@ export class GalleryController {
   @Get()
   public async list(
     @Param('subEventId', ParseIdPipe) subEventId: string,
-  ): Promise<PhotoResponseDto[]> {
-    return (await this.galleryService.listPhotos(subEventId)).map(toPhotoResponse);
+    @Query() query: ListPhotosQueryDto,
+  ): Promise<PhotoPageDto> {
+    const page = await this.galleryService.listPhotos(subEventId, {
+      offset: query.offset ?? 0,
+      limit: query.limit ?? DEFAULT_PAGE_LIMIT,
+    });
+    return { results: page.photos.map(toPhotoResponse), count: page.total };
   }
 
   @Post()
