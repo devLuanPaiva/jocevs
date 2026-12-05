@@ -173,7 +173,7 @@ A classificação é **calculada na hora** a partir das partidas `FINALIZED` da 
 | Método | Rota | Permissão | Descrição |
 |--------|------|-----------|-----------|
 | GET | `/sub-events/:subEventId/photos` | pública | Fotos do sub-evento, na ordem da galeria. Lista vazia se não há fotos. `count` traz o total (use `?limit=1` para só contar e pegar a capa) |
-| POST | `/sub-events/:subEventId/photos` | `photo:upload` | Envia uma foto (`multipart/form-data`, campo `file`, mesmas regras da foto do time) para o fim da galeria do sub-evento. Limite de 20 envios por minuto |
+| POST | `/sub-events/:subEventId/photos` | `photo:upload` | Envia uma foto (`multipart/form-data`, campo `file`, mesmas regras da foto do time) para o fim da galeria do sub-evento. Limite de 300 envios por minuto (o painel envia lotes grandes, até 4 fotos por vez) |
 | PUT | `/photos/order` | `photo:delete` | Reordena a galeria: `{ photoIds }` com **todas** as fotos do sub-evento, na nova ordem (400 `PHOTO_ORDER_INVALID` se falta, repete ou sobra alguma). Devolve as fotos na nova ordem |
 | DELETE | `/photos/:id` | `photo:delete` | Exclui a foto e apaga o arquivo do S3. 204 |
 

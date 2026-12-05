@@ -102,7 +102,7 @@ flowchart LR
 - Cada arquivo sobe com `Cache-Control: public, max-age=31536000, immutable`: como a chave muda a cada troca, o cache nunca fica velho.
 - A API lê JPG, PNG ou WebP, corrige a rotação do celular e **descarta os metadados** (EXIF, localização).
 - **Não guardar o original**, só o arquivo reduzido (decisão para economizar disco e custo; avisar a equipe para manter as fotos originais no celular/Drive). Decisão de 25/10/2026: um arquivo só por foto, no lugar de três tamanhos, para simplificar o bucket; a grade da galeria passa a carregar o mesmo arquivo do visualizador.
-- Limites: até 10 MB por foto; processamento com no máximo 2 fotos por vez para não travar a instância pequena; o painel envia as fotos da galeria em fila, cada uma reduzida no navegador antes do envio.
+- Limites: até 10 MB por foto; processamento com no máximo 2 fotos por vez para não travar a instância pequena; o painel envia as fotos da galeria em fila, até 4 por vez, cada uma reduzida no navegador antes do envio. Falha de conexão é tentada de novo até 3 vezes; o que ainda falhar pode ser reenviado pelo botão "Reenviar as que falharam", sem repetir as que já subiram. O painel avisa antes de fechar a aba durante o envio e atualiza a galeria só ao fim de cada rodada. A API grava as fotos simultâneas com a ordem sequencial garantida (trava por sub-evento no banco).
 - **Volume estimado:** ~2.500 fotos × ~0,3 a 0,5 MB (WebP de 1600 px) ≈ **0,8 a 1,3 GB**. Premissa: tamanhos típicos de WebP; confirmar com fotos reais. Ficam folgados no S3 e no tráfego gratuito do CloudFront.
 
 ### ADR-07 — Autenticação e autorização

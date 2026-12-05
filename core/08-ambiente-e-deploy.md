@@ -64,7 +64,7 @@ A API é a única que fala com o S3 (ADR-02). O navegador só lê as imagens pel
 6. **Route 53**: registro `cdn` (alias A/AAAA) para a distribuição, `api` para o IP elástico da EC2 e `painel` e o apex para a Vercel.
 7. No servidor: `AWS_REGION` (a região do bucket), as duas chaves, `S3_BUCKET=jocevs` e `MEDIA_PUBLIC_URL=https://cdn.jocevs.com.br`. Para o login com Google no painel, `SITE_URL=https://painel.jocevs.com.br` e a URL de retorno `https://painel.jocevs.com.br/admin/login/google/callback` cadastrada no console do Google.
 
-As rotas de foto aceitam JPG, PNG ou WebP de até 10 MB e têm limite de 20 envios por minuto.
+As rotas de foto aceitam JPG, PNG ou WebP de até 10 MB e têm limite de 20 envios por minuto; a galeria do sub-evento aceita 300 por minuto, para permitir lotes grandes.
 
 ## Desenvolvimento
 1. `cp .env.example .env` e ajuste a senha.
