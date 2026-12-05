@@ -5,7 +5,8 @@ export type SubEventType =
   | 'CULTURAL_FESTIVAL'
   | 'EMANCIPATION_RUN'
   | 'ECOPEDAL'
-  | 'EMANCIPATION_PARTY';
+  | 'EMANCIPATION_PARTY'
+  | 'OPENING_CEREMONY';
 
 export interface SubEvent {
   id: string;
