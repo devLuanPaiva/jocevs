@@ -4,7 +4,7 @@ Itens **(a confirmar)** dependem de resposta do cliente (ver [99-perguntas-abert
 
 ## Estrutura do evento
 - **RN-01** A festividade é organizada por **edição** (ano). Uma edição possui vários **sub-eventos**.
-- **RN-02** Tipos de sub-evento: `JOCEV_HANDBALL`, `JOCEV_FUTSAL`, `JOCEV_BEACH_VOLLEYBALL`, `CULTURAL_FESTIVAL`, `EMANCIPATION_RUN`, `ECOPEDAL`, `EMANCIPATION_PARTY`.
+- **RN-02** Tipos de sub-evento: `JOCEV_HANDBALL`, `JOCEV_FUTSAL`, `JOCEV_BEACH_VOLLEYBALL`, `CULTURAL_FESTIVAL`, `EMANCIPATION_RUN`, `ECOPEDAL`, `EMANCIPATION_PARTY`, `OPENING_CEREMONY`.
 - **RN-03** Apenas **futsal e handebol** têm campeonato (times, grupos, partidas e placar). Vôlei de areia, Festival Cultural, Corrida, Ecopedal e Festa são só divulgação + galeria.
 - **RN-04** Um sub-evento ocorre em um ou mais dias; a programação é ligada a data.
 

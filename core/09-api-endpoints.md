@@ -105,7 +105,7 @@ Exemplo: `GET /categories/<id>/teams?city=viçosa&search=cen&limit=20`.
 | POST | `/editions/:editionId/sub-events` | `schedule:manage` | Cria: `type`, `name`, `startDate`, `endDate` (`AAAA-MM-DD`), `description?`, `location?`. 409 se a edição já tem o tipo; 400 se `endDate` < `startDate` |
 | PATCH | `/sub-events/:id` | `schedule:manage` | Altera nome, descrição, datas e local (o `type` não muda) |
 
-A edição **2026** e os 7 sub-eventos do calendário (handebol 4–6/12, festival cultural 8/12, futsal 9–19/12, vôlei de areia e corrida 13/12, ecopedal 20/12, festa 27–28/12) vêm do seed da migration.
+A edição **2026** e os 8 sub-eventos do calendário (abertura 4/12, handebol 4–6/12, festival cultural 8/12, futsal 9–19/12, vôlei de areia e corrida 13/12, ecopedal 20/12, festa 27–28/12) vêm do seed da migration.
 
 ## Categorias, grupos e times (RF-22)
 | Método | Rota | Permissão | Descrição |

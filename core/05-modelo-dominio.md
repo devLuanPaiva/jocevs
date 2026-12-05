@@ -121,6 +121,7 @@ classDiagram
     EMANCIPATION_RUN
     ECOPEDAL
     EMANCIPATION_PARTY
+    OPENING_CEREMONY
   }
   class Stage {
     <<enumeration>>
