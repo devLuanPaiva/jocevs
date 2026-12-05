@@ -20,12 +20,11 @@ export async function uploadSubEventPhotoAction(
   subEventId: string,
   formData: FormData,
 ): Promise<FormErrorState> {
-  return finishRequest(
-    await submitAdminRequest(subEventPhotosApiPath(subEventId), {
-      method: 'POST',
-      body: copyFileField(formData, PHOTO_FIELD),
-    }),
-  );
+  const failure = await submitAdminRequest(subEventPhotosApiPath(subEventId), {
+    method: 'POST',
+    body: copyFileField(formData, PHOTO_FIELD),
+  });
+  return failure ?? INITIAL_FORM_ERROR_STATE;
 }
 
 export async function deletePhotoAction(photoId: string): Promise<FormErrorState> {
