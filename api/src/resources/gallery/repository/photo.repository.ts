@@ -1,6 +1,6 @@
 ﻿import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { Photo } from '../entities/photo.entity';
 
 export interface PhotoRecord {
@@ -24,9 +24,12 @@ export class PhotoRepository {
     return this.repository.findOneBy({ id });
   }
 
-  public async create(record: PhotoRecord): Promise<Photo> {
-    const sortOrder = await this.nextSortOrder(record.subEventId);
-    return this.repository.save(this.repository.create({ ...record, sortOrder }));
+  public create(record: PhotoRecord): Promise<Photo> {
+    return this.repository.manager.transaction(async (manager) => {
+      await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [record.subEventId]);
+      const sortOrder = await this.nextSortOrder(manager, record.subEventId);
+      return manager.save(Photo, manager.create(Photo, { ...record, sortOrder }));
+    });
   }
 
   public remove(id: string): Promise<unknown> {
@@ -41,9 +44,9 @@ export class PhotoRepository {
     });
   }
 
-  private async nextSortOrder(subEventId: string): Promise<number> {
-    const { highest } = (await this.repository
-      .createQueryBuilder('photo')
+  private async nextSortOrder(manager: EntityManager, subEventId: string): Promise<number> {
+    const { highest } = (await manager
+      .createQueryBuilder(Photo, 'photo')
       .select('max(photo.sort_order)', 'highest')
       .where('photo.sub_event_id = :subEventId', { subEventId })
       .getRawOne<{ highest: number | null }>()) ?? { highest: null };

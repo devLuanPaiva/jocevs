@@ -10,6 +10,8 @@ import { GalleryService } from '../services/gallery.service';
 import type { PhotoUpload } from '../services/photo-store.service';
 import { PhotoUploadService } from '../services/photo-upload.service';
 
+const GALLERY_UPLOADS_PER_MINUTE = 300;
+
 @Controller('sub-events/:subEventId/photos')
 export class GalleryController {
   public constructor(
@@ -27,7 +29,7 @@ export class GalleryController {
 
   @Post()
   @RequirePermission(Permission.PHOTO_UPLOAD)
-  @ImageUploadEndpoint()
+  @ImageUploadEndpoint(GALLERY_UPLOADS_PER_MINUTE)
   public async upload(
     @Param('subEventId', ParseIdPipe) subEventId: string,
     @UploadedPhoto() upload: PhotoUpload,

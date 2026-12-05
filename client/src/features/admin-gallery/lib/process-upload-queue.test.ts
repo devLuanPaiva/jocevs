@@ -1,74 +1,133 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ImageResizeError } from '@/lib/images/resize-for-upload';
-import { processUploadQueue } from './process-upload-queue';
+import type { FormErrorState } from '@/lib/forms/form-errors';
+import {
+  MAX_UPLOAD_ATTEMPTS,
+  processUploadQueue,
+  UPLOAD_CONCURRENCY,
+  type QueueEntry,
+} from './process-upload-queue';
 
-const OK = { errorMessage: null, errorField: null };
+const OK: FormErrorState = { errorMessage: null, errorField: null };
+const UNEXPECTED_FAILURE = 'Não foi possível enviar esta foto. Tente novamente.';
 
-function photo(name: string): File {
-  return new File(['image'], name, { type: 'image/jpeg' });
+type Upload = (formData: FormData) => Promise<FormErrorState>;
+
+function entries(count: number, firstId = 0): QueueEntry[] {
+  return Array.from({ length: count }, (_, index) => ({
+    id: firstId + index,
+    file: new File(['image'], `photo-${index}.jpg`, { type: 'image/jpeg' }),
+  }));
 }
 
-function setup(upload: (formData: FormData) => Promise<typeof OK>): {
-  history: string[];
-  run: (files: File[]) => Promise<void>;
-} {
-  const history: string[] = [];
-  const run = (files: File[]): Promise<void> =>
-    processUploadQueue(files, 10, {
-      resize: (file) =>
-        file.name === 'broken.jpg' ? Promise.reject(new ImageResizeError()) : Promise.resolve(file),
-      upload,
-      onChange: (id, { status }) => history.push(`${id}:${status}`),
-    });
-  return { history, run };
+function run(
+  queue: QueueEntry[],
+  upload: Upload,
+  resize: (file: File) => Promise<File> = (file) => Promise.resolve(file),
+): Promise<{ finalStatus: Map<number, string>; messages: Map<number, string | null> }> {
+  const finalStatus = new Map<number, string>();
+  const messages = new Map<number, string | null>();
+  return processUploadQueue(queue, {
+    resize,
+    upload,
+    wait: () => Promise.resolve(),
+    onChange: (id, { status, message }) => {
+      finalStatus.set(id, status);
+      messages.set(id, message);
+    },
+  }).then(() => ({ finalStatus, messages }));
 }
 
 describe('processUploadQueue', () => {
-  it('sends the photos one after the other, in the order they were chosen', async () => {
-    const { history, run } = setup(() => Promise.resolve(OK));
+  it('sends every photo, never more than the concurrency limit at once', async () => {
+    let active = 0;
+    let highest = 0;
+    const upload: Upload = async () => {
+      active += 1;
+      highest = Math.max(highest, active);
+      await Promise.resolve();
+      await Promise.resolve();
+      active -= 1;
+      return OK;
+    };
 
-    await run([photo('a.jpg'), photo('b.jpg')]);
+    const { finalStatus } = await run(entries(10), upload);
 
-    expect(history).toEqual(['10:uploading', '10:done', '11:uploading', '11:done']);
+    expect([...finalStatus.values()]).toEqual(Array(10).fill('done'));
+    expect(highest).toBe(UPLOAD_CONCURRENCY);
   });
 
-  it('shows the message of the api and still sends the photos that come after', async () => {
+  it('keeps the id it was given for each photo', async () => {
+    const { finalStatus } = await run(entries(2, 40), () => Promise.resolve(OK));
+
+    expect([...finalStatus.keys()].sort()).toEqual([40, 41]);
+  });
+
+  it('shows the api message for a refused photo and still sends the rest', async () => {
     const upload = vi
-      .fn()
+      .fn<Upload>()
       .mockResolvedValueOnce({
         errorMessage: 'Envie a imagem em JPG, PNG ou WebP.',
         errorField: 'file',
       })
-      .mockResolvedValueOnce(OK);
-    const messages: (string | null)[] = [];
-    await processUploadQueue([photo('a.jpg'), photo('b.jpg')], 0, {
-      resize: (file) => Promise.resolve(file),
-      upload,
-      onChange: (_id, { message }) => messages.push(message),
-    });
+      .mockResolvedValue(OK);
 
-    expect(messages).toContain('Envie a imagem em JPG, PNG ou WebP.');
-    expect(upload).toHaveBeenCalledTimes(2);
+    const { finalStatus, messages } = await run(entries(3), upload);
+
+    expect(upload).toHaveBeenCalledTimes(3);
+    expect(finalStatus.get(0)).toBe('failed');
+    expect(messages.get(0)).toBe('Envie a imagem em JPG, PNG ou WebP.');
+    expect([finalStatus.get(1), finalStatus.get(2)]).toEqual(['done', 'done']);
+  });
+
+  it('does not retry a photo the api refused', async () => {
+    const upload = vi
+      .fn<Upload>()
+      .mockResolvedValue({ errorMessage: 'Foto inválida.', errorField: 'file' });
+
+    await run(entries(1), upload);
+
+    expect(upload).toHaveBeenCalledTimes(1);
   });
 
   it('fails a photo that cannot be read without calling the api for it', async () => {
-    const upload = vi.fn().mockResolvedValue(OK);
-    const { history, run } = setup(upload);
+    const upload = vi.fn<Upload>().mockResolvedValue(OK);
 
-    await run([photo('broken.jpg')]);
+    const { finalStatus } = await run(entries(1), upload, () =>
+      Promise.reject(new ImageResizeError()),
+    );
 
-    expect(history).toEqual(['10:uploading', '10:failed']);
+    expect(finalStatus.get(0)).toBe('failed');
     expect(upload).not.toHaveBeenCalled();
   });
 
-  it('fails a photo when the request breaks, with a generic message', async () => {
-    const messages: (string | null)[] = [];
-    await processUploadQueue([photo('a.jpg')], 0, {
-      resize: (file) => Promise.resolve(file),
-      upload: () => Promise.reject(new Error('network down')),
-      onChange: (_id, { message }) => messages.push(message),
-    });
+  it('sends the photo again when the connection breaks and then recovers', async () => {
+    const upload = vi
+      .fn<Upload>()
+      .mockRejectedValueOnce(new Error('network down'))
+      .mockResolvedValue(OK);
 
-    expect(messages.at(-1)).toBe('Não foi possível enviar esta foto. Tente novamente.');
+    const { finalStatus } = await run(entries(1), upload);
+
+    expect(finalStatus.get(0)).toBe('done');
+    expect(upload).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives up with a generic message after the attempts run out', async () => {
+    const upload = vi.fn<Upload>().mockRejectedValue(new Error('network down'));
+
+    const { finalStatus, messages } = await run(entries(1), upload);
+
+    expect(finalStatus.get(0)).toBe('failed');
+    expect(messages.get(0)).toBe(UNEXPECTED_FAILURE);
+    expect(upload).toHaveBeenCalledTimes(MAX_UPLOAD_ATTEMPTS);
+  });
+
+  it('does nothing for an empty queue', async () => {
+    const upload = vi.fn<Upload>();
+
+    await run([], upload);
+
+    expect(upload).not.toHaveBeenCalled();
   });
 });
