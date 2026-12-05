@@ -1,33 +1,38 @@
 'use client';
 
-import { startTransition, useActionState, type ReactElement } from 'react';
+import { startTransition, type ReactElement } from 'react';
 import { EmptyState } from '@/components/feedback/EmptyState';
-import { INITIAL_FORM_ERROR_STATE, type FormErrorState } from '@/lib/forms/form-errors';
+import { LoadMoreFooter } from '@/components/ui/LoadMoreFooter';
+import { photosShownLabel } from '@/features/gallery/lib/photo-count-label';
+import type { FormErrorState } from '@/lib/forms/form-errors';
+import type { LoadedItems } from '@/lib/pagination/load-more';
+import { usePhotoGrid } from '../hooks/use-photo-grid';
 import { movePhoto } from '../lib/move-photo';
 import type { GridPhoto } from '../types';
 import { PhotoCard } from './PhotoCard';
 import { ReadOnlyPhoto } from './ReadOnlyPhoto';
 
 interface PhotoGridProps {
-  photos: GridPhoto[];
+  initialPage: LoadedItems<GridPhoto>;
+  loadPage: (offset: number) => Promise<LoadedItems<GridPhoto> | null>;
   canManage: boolean;
   reorderAction: (photoIds: string[]) => Promise<FormErrorState>;
   deleteAction: (photoId: string) => Promise<FormErrorState>;
 }
 
 export function PhotoGrid({
-  photos,
+  initialPage,
   canManage,
-  reorderAction,
-  deleteAction,
+  ...actions
 }: Readonly<PhotoGridProps>): ReactElement {
-  const [state, reorder, isBusy] = useActionState(
-    (_previous: FormErrorState, photoIds: string[]) => reorderAction(photoIds),
-    INITIAL_FORM_ERROR_STATE,
+  const { gallery, reorderState, isBusy, reorder, removePhoto } = usePhotoGrid(
+    initialPage,
+    actions,
   );
+  const photos = gallery.items;
   const ids = photos.map((photo) => photo.id);
 
-  if (photos.length === 0) {
+  if (gallery.total === 0) {
     return (
       <EmptyState
         tone="admin"
@@ -39,9 +44,9 @@ export function PhotoGrid({
   }
   return (
     <section aria-label="Fotos do álbum" className="flex flex-col gap-3">
-      {state.errorMessage ? (
+      {reorderState.errorMessage ? (
         <p role="alert" className="rounded-xl bg-danger/10 p-4 text-sm font-semibold text-danger">
-          {state.errorMessage}
+          {reorderState.errorMessage}
         </p>
       ) : null}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -55,13 +60,21 @@ export function PhotoGrid({
               isLast={index === photos.length - 1}
               isBusy={isBusy}
               onMove={(offset) => startTransition(() => reorder(movePhoto(ids, index, offset)))}
-              deleteAction={deleteAction}
+              deleteAction={removePhoto}
             />
           ) : (
             <ReadOnlyPhoto key={photo.id} photo={photo} position={index + 1} />
           ),
         )}
       </ul>
+      <LoadMoreFooter
+        tone="admin"
+        summary={photosShownLabel(photos.length, gallery.total)}
+        hasMore={gallery.hasMore}
+        isLoading={gallery.isLoading}
+        hasFailed={gallery.hasFailed}
+        onLoadMore={gallery.loadMore}
+      />
     </section>
   );
 }
