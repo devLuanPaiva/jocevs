@@ -10,7 +10,9 @@ import { usePhotoGrid } from '../hooks/use-photo-grid';
 import { movePhoto } from '../lib/move-photo';
 import type { GridPhoto } from '../types';
 import { PhotoCard } from './PhotoCard';
+import { ReorderNotices } from './ReorderNotices';
 import { ReadOnlyPhoto } from './ReadOnlyPhoto';
+import { SortablePhotos } from './SortablePhotos';
 
 interface PhotoGridProps {
   initialPage: LoadedItems<GridPhoto>;
@@ -31,6 +33,7 @@ export function PhotoGrid({
   );
   const photos = gallery.items;
   const ids = photos.map((photo) => photo.id);
+  const requestOrder = (photoIds: string[]): void => startTransition(() => reorder(photoIds));
 
   if (gallery.total === 0) {
     return (
@@ -44,14 +47,10 @@ export function PhotoGrid({
   }
   return (
     <section aria-label="Fotos do álbum" className="flex flex-col gap-3">
-      {reorderState.errorMessage ? (
-        <p role="alert" className="rounded-xl bg-danger/10 p-4 text-sm font-semibold text-danger">
-          {reorderState.errorMessage}
-        </p>
-      ) : null}
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {photos.map((photo, index) =>
-          canManage ? (
+      <ReorderNotices errorMessage={reorderState.errorMessage} canManage={canManage} />
+      {canManage ? (
+        <SortablePhotos photoIds={ids} onReorder={requestOrder}>
+          {photos.map((photo, index) => (
             <PhotoCard
               key={photo.id}
               photo={photo}
@@ -59,14 +58,18 @@ export function PhotoGrid({
               isFirst={index === 0}
               isLast={index === photos.length - 1}
               isBusy={isBusy}
-              onMove={(offset) => startTransition(() => reorder(movePhoto(ids, index, offset)))}
+              onMove={(offset) => requestOrder(movePhoto(ids, index, offset))}
               deleteAction={removePhoto}
             />
-          ) : (
+          ))}
+        </SortablePhotos>
+      ) : (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {photos.map((photo, index) => (
             <ReadOnlyPhoto key={photo.id} photo={photo} position={index + 1} />
-          ),
-        )}
-      </ul>
+          ))}
+        </ul>
+      )}
       <LoadMoreFooter
         tone="admin"
         summary={photosShownLabel(photos.length, gallery.total)}
