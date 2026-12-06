@@ -40,20 +40,33 @@ describe('toCreateMatchPayload', () => {
 });
 
 describe('toUpdateMatchPayload', () => {
-  it('keeps the teams out of the change when the match is already finalized', () => {
-    const payload = toUpdateMatchPayload(GROUP_MATCH, false);
+  it('sends nothing when no field changed', () => {
+    expect(toUpdateMatchPayload(GROUP_MATCH, GROUP_MATCH, true)).toEqual({});
+  });
 
-    expect(payload).toEqual({ scheduledAt: '2026-12-18T20:00:00-03:00', location: 'GYMNASIUM' });
+  it('sends only the fields that changed', () => {
+    const changed = { ...GROUP_MATCH, time: '21:30' };
+
+    expect(toUpdateMatchPayload(changed, GROUP_MATCH, true)).toEqual({
+      scheduledAt: '2026-12-18T21:30:00-03:00',
+    });
+  });
+
+  it('keeps the teams out of the change when the match is already finalized', () => {
+    const changed = { ...GROUP_MATCH, teamAId: 'team-9', location: 'SQUARE_1' } as const;
+
+    expect(toUpdateMatchPayload(changed, GROUP_MATCH, false)).toEqual({ location: 'SQUARE_1' });
   });
 
   it('sends a null location so the API clears it', () => {
-    expect(toUpdateMatchPayload({ ...GROUP_MATCH, location: '' }, true).location).toBeNull();
+    const cleared = { ...GROUP_MATCH, location: '' } as const;
+
+    expect(toUpdateMatchPayload(cleared, GROUP_MATCH, true)).toEqual({ location: null });
   });
 
-  it('sends the teams while the match is still scheduled', () => {
-    const payload = toUpdateMatchPayload(GROUP_MATCH, true);
+  it('sends only the team that was swapped while the match is still scheduled', () => {
+    const changed = { ...GROUP_MATCH, teamBId: 'team-9' };
 
-    expect(payload.teamAId).toBe('team-1');
-    expect(payload.teamBId).toBe('team-2');
+    expect(toUpdateMatchPayload(changed, GROUP_MATCH, true)).toEqual({ teamBId: 'team-9' });
   });
 });

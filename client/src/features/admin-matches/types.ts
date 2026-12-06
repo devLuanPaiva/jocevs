@@ -38,3 +38,7 @@ export interface MatchTarget {
   categoryId: string;
   canChangeTeams: boolean;
 }
+
+export interface UpdateMatchTarget extends MatchTarget {
+  initialValues: MatchFormValues;
+}

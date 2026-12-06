@@ -30,6 +30,7 @@ export async function EditMatchLoader({
     notFound();
   }
   const canChangeTeams = match.status === 'SCHEDULED';
+  const initialValues = toMatchFormValues(match);
   const target = { matchId: match.id, categoryId: category.id, canChangeTeams };
   const groupName = groups.find((group) => group.id === match.groupId)?.name;
   return (
@@ -40,8 +41,8 @@ export async function EditMatchLoader({
         title={stageLabel(match, groupName)}
       />
       <MatchForm
-        action={updateMatchAction.bind(null, target)}
-        initialValues={toMatchFormValues(match)}
+        action={updateMatchAction.bind(null, { ...target, initialValues })}
+        initialValues={initialValues}
         groups={groups}
         teams={teams}
         isNewMatch={false}

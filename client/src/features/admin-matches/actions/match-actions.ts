@@ -11,7 +11,7 @@ import {
   toCreateMatchPayload,
   toUpdateMatchPayload,
 } from '../lib/parse-match-form';
-import type { MatchFormState, MatchTarget } from '../types';
+import type { MatchFormState, MatchTarget, UpdateMatchTarget } from '../types';
 
 export async function createMatchAction(
   categoryId: string,
@@ -31,14 +31,14 @@ export async function createMatchAction(
 }
 
 export async function updateMatchAction(
-  { matchId, categoryId, canChangeTeams }: MatchTarget,
+  { matchId, categoryId, canChangeTeams, initialValues }: UpdateMatchTarget,
   _previousState: MatchFormState,
   formData: FormData,
 ): Promise<MatchFormState> {
   const values = parseMatchForm(formData);
   const failure = await submitAdminRequest(`/matches/${encodeURIComponent(matchId)}`, {
     method: 'PATCH',
-    body: toUpdateMatchPayload(values, canChangeTeams),
+    body: toUpdateMatchPayload(values, initialValues, canChangeTeams),
   });
   if (failure) {
     return { ...failure, values };
