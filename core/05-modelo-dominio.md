@@ -193,7 +193,8 @@ Catálogo inicial (formato `recurso:ação`; o sistema define, ninguém cria nov
 |-----------|----------|
 | `schedule:manage` | Sub-eventos e itens da programação |
 | `team:manage` | Categorias, grupos e times |
-| `match:create` | Criar/editar/excluir partidas |
+| `match:create` | Criar/excluir partidas |
+| `match:edit` | Editar os dados da partida: horário, local e times (só Admin) |
 | `match:record-score` | Lançar, corrigir e finalizar placar, pênaltis, melhor jogador |
 | `match:reset-scores` | Restaurar os placares de todas as partidas (só Admin) |
 | `photo:upload` | Enviar fotos |
@@ -210,6 +211,7 @@ Catálogo inicial (formato `recurso:ação`; o sistema define, ninguém cria nov
 | `schedule:manage` | ✔ | ✔ | | |
 | `team:manage` | ✔ | ✔ | | |
 | `match:create` | ✔ | ✔ | | |
+| `match:edit` | ✔ | | | |
 | `match:record-score` | ✔ | ✔ | ✔ | |
 | `match:reset-scores` | ✔ | | | |
 | `photo:upload` | ✔ | ✔ | ✔ | ✔ |
