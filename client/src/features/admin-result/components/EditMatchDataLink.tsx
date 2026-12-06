@@ -14,7 +14,7 @@ export function EditMatchDataLink({
   return (
     <Link
       href={editMatchPath(categoryId, matchId)}
-      className="inline-flex min-h-12 items-center self-start rounded-xl border border-admin-line bg-admin-surface px-6 font-semibold text-brand-700 hover:bg-admin-canvas"
+      className="inline-flex min-h-12 shrink-0 items-center rounded-xl bg-brand-600 px-6 font-semibold text-white hover:bg-brand-700"
     >
       Editar dados da partida
     </Link>

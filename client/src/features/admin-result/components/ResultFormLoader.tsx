@@ -26,18 +26,20 @@ export async function ResultFormLoader({
   const { match, teamA, teamB, category, groupName } = detail;
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <p className="text-sm text-admin-muted">
-          {categoryLabel(category)} · {stageLabel(match, groupName ?? undefined)} ·{' '}
-          {formatMatchTime(match.scheduledAt)}
-        </p>
-        <h1 className="text-2xl font-bold">
-          {teamA.name} x {teamB.name}
-        </h1>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-admin-muted">
+            {categoryLabel(category)} · {stageLabel(match, groupName ?? undefined)} ·{' '}
+            {formatMatchTime(match.scheduledAt)}
+          </p>
+          <h1 className="text-2xl font-bold">
+            {teamA.name} x {teamB.name}
+          </h1>
+        </div>
+        {hasPermission(user, 'match:edit') ? (
+          <EditMatchDataLink categoryId={category.id} matchId={match.id} />
+        ) : null}
       </header>
-      {hasPermission(user, 'match:edit') ? (
-        <EditMatchDataLink categoryId={category.id} matchId={match.id} />
-      ) : null}
       <ResultForm detail={detail} />
       <BestPlayerPhotoSection match={match} />
     </>
