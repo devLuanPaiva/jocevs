@@ -7,6 +7,7 @@ import { orNotFound } from '@/lib/api/missing-resource';
 import { requireCurrentUser } from '@/lib/auth/current-user';
 import { hasPermission } from '@/lib/auth/permissions';
 import { BestPlayerPhotoSection } from './BestPlayerPhotoSection';
+import { EditMatchDataLink } from './EditMatchDataLink';
 import { ResultForm } from './ResultForm';
 
 interface ResultFormLoaderProps {
@@ -34,6 +35,9 @@ export async function ResultFormLoader({
           {teamA.name} x {teamB.name}
         </h1>
       </header>
+      {hasPermission(user, 'match:edit') ? (
+        <EditMatchDataLink categoryId={category.id} matchId={match.id} />
+      ) : null}
       <ResultForm detail={detail} />
       <BestPlayerPhotoSection match={match} />
     </>
