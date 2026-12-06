@@ -73,7 +73,7 @@ export class MatchController {
   }
 
   @Patch('matches/:id')
-  @RequirePermission(Permission.MATCH_CREATE)
+  @RequirePermission(Permission.MATCH_EDIT)
   public async update(
     @Param('id', ParseIdPipe) id: string,
     @Body() changes: UpdateMatchDto,
