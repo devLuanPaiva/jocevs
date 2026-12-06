@@ -21,8 +21,8 @@ export async function EditMatchLoader({
   params,
 }: Readonly<EditMatchLoaderProps>): Promise<ReactElement> {
   const user = await requireCurrentUser();
-  if (!hasPermission(user, 'match:create')) {
-    return <NoPermission action="cadastrar partidas" />;
+  if (!hasPermission(user, 'match:edit')) {
+    return <NoPermission action="editar partidas" />;
   }
   const { categoryId, matchId } = await params;
   const { match, category, groups, teams } = await orNotFound(getMatchFormData(matchId));
