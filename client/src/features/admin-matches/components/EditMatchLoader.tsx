@@ -21,8 +21,8 @@ export async function EditMatchLoader({
   params,
 }: Readonly<EditMatchLoaderProps>): Promise<ReactElement> {
   const user = await requireCurrentUser();
-  if (!hasPermission(user, 'match:create')) {
-    return <NoPermission action="cadastrar partidas" />;
+  if (!hasPermission(user, 'match:edit')) {
+    return <NoPermission action="editar partidas" />;
   }
   const { categoryId, matchId } = await params;
   const { match, category, groups, teams } = await orNotFound(getMatchFormData(matchId));
@@ -30,6 +30,7 @@ export async function EditMatchLoader({
     notFound();
   }
   const canChangeTeams = match.status === 'SCHEDULED';
+  const initialValues = toMatchFormValues(match);
   const target = { matchId: match.id, categoryId: category.id, canChangeTeams };
   const groupName = groups.find((group) => group.id === match.groupId)?.name;
   return (
@@ -40,8 +41,8 @@ export async function EditMatchLoader({
         title={stageLabel(match, groupName)}
       />
       <MatchForm
-        action={updateMatchAction.bind(null, target)}
-        initialValues={toMatchFormValues(match)}
+        action={updateMatchAction.bind(null, { ...target, initialValues })}
+        initialValues={initialValues}
         groups={groups}
         teams={teams}
         isNewMatch={false}

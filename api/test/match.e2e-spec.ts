@@ -23,6 +23,12 @@ const users: Record<string, AuthenticatedUser> = {
     email: 'organizer@example.com',
     permissions: [Permission.MATCH_CREATE],
   },
+  'editor-token': {
+    id: '00000000-0000-4000-8000-000000000003',
+    name: 'Editor',
+    email: 'editor@example.com',
+    permissions: [Permission.MATCH_EDIT],
+  },
   'scorer-token': {
     id: '00000000-0000-4000-8000-000000000002',
     name: 'Scorer',
@@ -173,11 +179,11 @@ describe('Matches (e2e)', () => {
 
   it('changes only the schedule, location and teams of a match', async () => {
     const allowed = await as(
-      'organizer-token',
+      'editor-token',
       request(server()).patch(`/matches/${MATCH_ID}`).send({ location: 'GYMNASIUM' }),
     );
     const forbiddenField = await as(
-      'organizer-token',
+      'editor-token',
       request(server()).patch(`/matches/${MATCH_ID}`).send({ stage: 'GROUP' }),
     );
 
@@ -186,9 +192,17 @@ describe('Matches (e2e)', () => {
     expect(forbiddenField.body).toMatchObject({ errors: { field: 'stage' } });
   });
 
+  it('keeps the data of a match closed to who can only create or score', async () => {
+    const send = (token: string): Promise<request.Response> =>
+      as(token, request(server()).patch(`/matches/${MATCH_ID}`).send({ location: 'GYMNASIUM' }));
+
+    expect((await send('organizer-token')).status).toBe(403);
+    expect((await send('scorer-token')).status).toBe(403);
+  });
+
   it('rejects a location that is not one of the courts', async () => {
     const response = await as(
-      'organizer-token',
+      'editor-token',
       request(server()).patch(`/matches/${MATCH_ID}`).send({ location: 'Ginásio' }),
     );
 

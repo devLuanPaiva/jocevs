@@ -16,8 +16,8 @@ export interface CreateMatchPayload {
 }
 
 export interface UpdateMatchPayload {
-  scheduledAt: string;
-  location: CourtLocation | null;
+  scheduledAt?: string;
+  location?: CourtLocation | null;
   teamAId?: string;
   teamBId?: string;
 }
@@ -57,15 +57,32 @@ export function toCreateMatchPayload(values: MatchFormValues): CreateMatchPayloa
     : { ...payload, round: values.round || undefined };
 }
 
+function changedSchedule(values: MatchFormValues, initial: MatchFormValues): UpdateMatchPayload {
+  const scheduledAt = toScheduledAt(values.date, values.time);
+  const changed = scheduledAt !== toScheduledAt(initial.date, initial.time);
+  return changed ? { scheduledAt } : {};
+}
+
+function changedLocation(values: MatchFormValues, initial: MatchFormValues): UpdateMatchPayload {
+  const changed = values.location !== initial.location;
+  return changed ? { location: parseCourtLocation(values.location) } : {};
+}
+
+function changedTeams(values: MatchFormValues, initial: MatchFormValues): UpdateMatchPayload {
+  return {
+    ...(values.teamAId !== initial.teamAId && { teamAId: values.teamAId }),
+    ...(values.teamBId !== initial.teamBId && { teamBId: values.teamBId }),
+  };
+}
+
 export function toUpdateMatchPayload(
   values: MatchFormValues,
+  initial: MatchFormValues,
   canChangeTeams: boolean,
 ): UpdateMatchPayload {
-  const payload: UpdateMatchPayload = {
-    scheduledAt: toScheduledAt(values.date, values.time),
-    location: parseCourtLocation(values.location),
+  return {
+    ...changedSchedule(values, initial),
+    ...changedLocation(values, initial),
+    ...(canChangeTeams && changedTeams(values, initial)),
   };
-  return canChangeTeams
-    ? { ...payload, teamAId: values.teamAId, teamBId: values.teamBId }
-    : payload;
 }

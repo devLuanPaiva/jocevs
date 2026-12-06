@@ -8,7 +8,8 @@ export interface PermissionDescription {
 const DESCRIPTIONS: Record<Permission, string> = {
   [Permission.SCHEDULE_MANAGE]: 'Gerenciar sub-eventos e itens da programação',
   [Permission.TEAM_MANAGE]: 'Gerenciar categorias, grupos e times',
-  [Permission.MATCH_CREATE]: 'Criar, editar e excluir partidas',
+  [Permission.MATCH_CREATE]: 'Criar e excluir partidas',
+  [Permission.MATCH_EDIT]: 'Editar os dados das partidas (horário, local e times)',
   [Permission.MATCH_RECORD_SCORE]: 'Lançar, corrigir e finalizar placares',
   [Permission.MATCH_RESET_SCORES]: 'Restaurar os placares de todas as partidas',
   [Permission.PHOTO_UPLOAD]: 'Enviar fotos',

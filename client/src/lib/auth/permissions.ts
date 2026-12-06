@@ -1,6 +1,7 @@
 export type Permission =
   | 'match:record-score'
   | 'match:create'
+  | 'match:edit'
   | 'match:reset-scores'
   | 'team:manage'
   | 'user:manage'

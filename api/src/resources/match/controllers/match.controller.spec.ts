@@ -58,14 +58,17 @@ describe('MatchController access', () => {
     expect(Reflect.getMetadata(IS_PUBLIC_KEY, MatchController.prototype[handler])).toBe(true);
   });
 
-  it.each(['create', 'update', 'remove'] as const)(
-    'requires match creation to call %s',
-    (handler) => {
-      expect(
-        Reflect.getMetadata(REQUIRED_PERMISSIONS_KEY, MatchController.prototype[handler]),
-      ).toEqual([Permission.MATCH_CREATE]);
-    },
-  );
+  it.each(['create', 'remove'] as const)('requires match creation to call %s', (handler) => {
+    expect(
+      Reflect.getMetadata(REQUIRED_PERMISSIONS_KEY, MatchController.prototype[handler]),
+    ).toEqual([Permission.MATCH_CREATE]);
+  });
+
+  it('requires the edit permission to change the data of a match', () => {
+    expect(Reflect.getMetadata(REQUIRED_PERMISSIONS_KEY, MatchController.prototype.update)).toEqual(
+      [Permission.MATCH_EDIT],
+    );
+  });
 
   it('requires the score permission to record a result', () => {
     expect(
