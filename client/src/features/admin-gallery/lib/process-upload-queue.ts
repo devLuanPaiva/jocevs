@@ -1,4 +1,5 @@
 import type { FormErrorState } from '@/lib/forms/form-errors';
+import { runConcurrently } from '@/lib/queue/run-concurrently';
 import type { UploadItem } from '../types';
 
 const PHOTO_FIELD = 'file';
@@ -68,20 +69,9 @@ async function processOne(
   );
 }
 
-async function drain(pending: QueueEntry[], dependencies: UploadQueueDependencies): Promise<void> {
-  const entry = pending.shift();
-  if (!entry) {
-    return;
-  }
-  await processOne(entry, dependencies);
-  await drain(pending, dependencies);
-}
-
-export async function processUploadQueue(
+export function processUploadQueue(
   entries: QueueEntry[],
   dependencies: UploadQueueDependencies,
 ): Promise<void> {
-  const pending = [...entries];
-  const workers = Math.min(UPLOAD_CONCURRENCY, pending.length);
-  await Promise.all(Array.from({ length: workers }, () => drain(pending, dependencies)));
+  return runConcurrently(entries, UPLOAD_CONCURRENCY, (entry) => processOne(entry, dependencies));
 }
