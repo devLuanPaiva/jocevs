@@ -1,18 +1,19 @@
 'use client';
 
 import { startTransition, type ReactElement } from 'react';
-import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadMoreFooter } from '@/components/ui/LoadMoreFooter';
 import { photosShownLabel } from '@/features/gallery/lib/photo-count-label';
 import type { FormErrorState } from '@/lib/forms/form-errors';
 import type { LoadedItems } from '@/lib/pagination/load-more';
+import { usePhotoBulkDelete } from '../hooks/use-photo-bulk-delete';
 import { usePhotoGrid } from '../hooks/use-photo-grid';
-import { movePhoto } from '../lib/move-photo';
 import type { GridPhoto } from '../types';
-import { PhotoCard } from './PhotoCard';
+import { DeletionProgress } from './DeletionProgress';
+import { EmptyAlbum } from './EmptyAlbum';
+import { ManagedPhotos } from './ManagedPhotos';
 import { ReorderNotices } from './ReorderNotices';
-import { ReadOnlyPhoto } from './ReadOnlyPhoto';
-import { SortablePhotos } from './SortablePhotos';
+import { ReadOnlyPhotos } from './ReadOnlyPhotos';
+import { SelectionToolbar } from './SelectionToolbar';
 
 interface PhotoGridProps {
   initialPage: LoadedItems<GridPhoto>;
@@ -31,44 +32,45 @@ export function PhotoGrid({
     initialPage,
     actions,
   );
+  const { selection, deletion, deleteSelected } = usePhotoBulkDelete(removePhoto);
   const photos = gallery.items;
   const ids = photos.map((photo) => photo.id);
   const requestOrder = (photoIds: string[]): void => startTransition(() => reorder(photoIds));
 
   if (gallery.total === 0) {
-    return (
-      <EmptyState
-        tone="admin"
-        icon="image"
-        title="Este álbum ainda não tem fotos"
-        description="Envie as primeiras fotos acima. Elas aparecem aqui na ordem do álbum."
-      />
-    );
+    return <EmptyAlbum />;
   }
   return (
     <section aria-label="Fotos do álbum" className="flex flex-col gap-3">
-      <ReorderNotices errorMessage={reorderState.errorMessage} canManage={canManage} />
+      <ReorderNotices
+        errorMessage={reorderState.errorMessage}
+        canManage={canManage && !selection.isSelecting}
+      />
       {canManage ? (
-        <SortablePhotos photoIds={ids} onReorder={requestOrder}>
-          {photos.map((photo, index) => (
-            <PhotoCard
-              key={photo.id}
-              photo={photo}
-              position={index + 1}
-              isFirst={index === 0}
-              isLast={index === photos.length - 1}
-              isBusy={isBusy}
-              onMove={(offset) => requestOrder(movePhoto(ids, index, offset))}
-              deleteAction={removePhoto}
-            />
-          ))}
-        </SortablePhotos>
+        <SelectionToolbar
+          selection={selection}
+          loadedIds={ids}
+          isDeleting={deletion.isRunning}
+          onDeleteSelected={deleteSelected}
+        />
+      ) : null}
+      <DeletionProgress
+        items={deletion.items}
+        isRunning={deletion.isRunning}
+        onRetryFailed={deletion.retryFailed}
+      />
+      {canManage ? (
+        <ManagedPhotos
+          photos={photos}
+          isSelecting={selection.isSelecting}
+          selectedIds={selection.selectedIds}
+          isBusy={isBusy}
+          onToggle={selection.toggle}
+          onReorder={requestOrder}
+          deleteAction={removePhoto}
+        />
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {photos.map((photo, index) => (
-            <ReadOnlyPhoto key={photo.id} photo={photo} position={index + 1} />
-          ))}
-        </ul>
+        <ReadOnlyPhotos photos={photos} />
       )}
       <LoadMoreFooter
         tone="admin"
