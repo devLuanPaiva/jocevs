@@ -5,7 +5,8 @@ export type SubEventType =
   | 'CULTURAL_FESTIVAL'
   | 'EMANCIPATION_RUN'
   | 'ECOPEDAL'
-  | 'EMANCIPATION_PARTY'
+  | 'EVANGELICAL_DAY'
+  | 'FESTEJA_VICOSA'
   | 'OPENING_CEREMONY';
 
 export interface SubEvent {

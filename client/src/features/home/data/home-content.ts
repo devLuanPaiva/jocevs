@@ -37,7 +37,7 @@ export const stats: Stat[] = [
 ];
 
 export const modalities: Modality[] = [
-  { name: 'Handebol', dates: '4 a 6 de dezembro', detail: '7 categorias', type: 'JOCEV_HANDBALL' },
+  { name: 'Handebol', dates: '5 a 6 de dezembro', detail: '7 categorias', type: 'JOCEV_HANDBALL' },
   {
     name: 'Festival Cultural',
     dates: '8 de dezembro',
