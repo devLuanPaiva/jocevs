@@ -1,10 +1,19 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { FormErrorState } from '@/lib/forms/form-errors';
 import type { LoadedItems } from '@/lib/pagination/load-more';
 import type { GridPhoto } from '../types';
 import { PhotoGrid } from './PhotoGrid';
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function showModal(): void {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function close(): void {
+    this.removeAttribute('open');
+  };
+});
 
 const OK: FormErrorState = { errorMessage: null, errorField: null };
 const REFUSED: FormErrorState = {
@@ -29,6 +38,7 @@ function shownIds(): string[] {
 function renderGrid(
   initialPage: LoadedItems<GridPhoto>,
   reorderAction: (photoIds: string[]) => Promise<FormErrorState>,
+  deleteAction: (photoId: string) => Promise<FormErrorState> = vi.fn(),
 ): void {
   render(
     <PhotoGrid
@@ -36,9 +46,18 @@ function renderGrid(
       loadPage={vi.fn()}
       canManage
       reorderAction={reorderAction}
-      deleteAction={vi.fn()}
+      deleteAction={deleteAction}
     />,
   );
+}
+
+async function deleteSelected(photoNames: string[]): Promise<void> {
+  await userEvent.click(screen.getByRole('button', { name: 'Selecionar fotos' }));
+  for (const name of photoNames) {
+    await userEvent.click(screen.getByRole('checkbox', { name }));
+  }
+  await userEvent.click(screen.getByRole('button', { name: 'Excluir selecionadas' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Excluir fotos', hidden: true }));
 }
 
 describe('PhotoGrid', () => {
@@ -88,5 +107,30 @@ describe('PhotoGrid', () => {
     const [, lastPhotoButton] = screen.getAllByRole('button', { name: 'Depois ›' });
 
     expect(lastPhotoButton).toBeDisabled();
+  });
+
+  it('deletes the selected photos one request each and keeps the ones that were not selected', async () => {
+    const deleteAction = vi.fn().mockResolvedValue(OK);
+    renderGrid(page(['a', 'b', 'c'], 3, null), vi.fn(), deleteAction);
+
+    await deleteSelected(['Selecionar a foto 1', 'Selecionar a foto 3']);
+
+    await waitFor(() => expect(shownIds()).toEqual(['b']));
+    expect(deleteAction).toHaveBeenCalledTimes(2);
+    expect(deleteAction).toHaveBeenCalledWith('a');
+    expect(deleteAction).toHaveBeenCalledWith('c');
+  });
+
+  it('keeps a photo on the screen when the api refuses to delete it, and tells why', async () => {
+    const deleteAction = vi
+      .fn()
+      .mockResolvedValueOnce({ errorMessage: 'Foto não encontrada.', errorField: 'id' })
+      .mockResolvedValue(OK);
+    renderGrid(page(['a', 'b'], 2, null), vi.fn(), deleteAction);
+
+    await deleteSelected(['Selecionar a foto 1', 'Selecionar a foto 2']);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Foto não encontrada.');
+    expect(shownIds()).toHaveLength(1);
   });
 });

@@ -1,12 +1,10 @@
-import type { UploadItem } from '../types';
-
 export interface UploadSummary {
   total: number;
   done: number;
   failed: number;
 }
 
-export function summarizeUploads(items: UploadItem[]): UploadSummary {
+export function summarizeUploads(items: { status: string }[]): UploadSummary {
   return {
     total: items.length,
     done: items.filter((item) => item.status === 'done').length,

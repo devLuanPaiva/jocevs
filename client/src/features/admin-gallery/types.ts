@@ -5,6 +5,14 @@ export interface GridPhoto {
   url: string;
 }
 
+export type DeletionStatus = 'waiting' | 'deleting' | 'done' | 'failed';
+
+export interface DeletionItem {
+  id: string;
+  status: DeletionStatus;
+  message: string | null;
+}
+
 export type UploadStatus = 'waiting' | 'uploading' | 'done' | 'failed';
 
 export interface UploadItem {
