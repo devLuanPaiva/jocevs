@@ -21,7 +21,7 @@ describe('getGroupsOverview', () => {
     vi.mocked(getEditionSubEvents).mockResolvedValue([
       { id: 'futsal-id', type: 'JOCEV_FUTSAL' },
       { id: 'handball-id', type: 'JOCEV_HANDBALL' },
-      { id: 'party-id', type: 'EMANCIPATION_PARTY' },
+      { id: 'party-id', type: 'FESTEJA_VICOSA' },
     ] as Awaited<ReturnType<typeof getEditionSubEvents>>);
     vi.mocked(getSubEventCategories).mockImplementation((subEventId) =>
       Promise.resolve(
