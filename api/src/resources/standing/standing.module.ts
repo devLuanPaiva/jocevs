@@ -11,5 +11,6 @@ import { StandingService } from './services/standing.service';
   imports: [MatchGroupModule, TeamModule, MatchModule, QualificationModule],
   controllers: [StandingController],
   providers: [StandingService, StandingDataLoader],
+  exports: [StandingService],
 })
 export class StandingModule {}

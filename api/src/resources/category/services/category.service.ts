@@ -26,6 +26,10 @@ export class CategoryService {
     return this.categoryRepository.findBySubEvent(subEventId, filters);
   }
 
+  public listBySubEvents(subEventIds: string[]): Promise<Category[]> {
+    return this.categoryRepository.findBySubEvents(subEventIds);
+  }
+
   public listByIds(ids: string[]): Promise<Category[]> {
     return this.categoryRepository.findByIds(ids);
   }

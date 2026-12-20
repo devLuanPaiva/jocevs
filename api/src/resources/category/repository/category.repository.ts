@@ -37,6 +37,13 @@ export class CategoryRepository {
     return this.repository.find({ where: buildWhere(subEventId, filters), order: { id: 'ASC' } });
   }
 
+  public findBySubEvents(subEventIds: string[]): Promise<Category[]> {
+    return this.repository.find({
+      where: { subEventId: In(subEventIds) },
+      order: { name: 'ASC', id: 'ASC' },
+    });
+  }
+
   public findById(id: string): Promise<Category | null> {
     return this.repository.findOneBy({ id });
   }

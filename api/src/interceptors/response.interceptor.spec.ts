@@ -1,4 +1,4 @@
-import type { CallHandler, ExecutionContext } from '@nestjs/common';
+import { StreamableFile, type CallHandler, type ExecutionContext } from '@nestjs/common';
 import { firstValueFrom, of } from 'rxjs';
 import { ResponseInterceptor } from './response.interceptor';
 
@@ -20,6 +20,12 @@ function intercept(data: unknown, query?: Record<string, string>): Promise<unkno
 describe('ResponseInterceptor', () => {
   it('wraps a single value in the success envelope', async () => {
     await expect(intercept({ id: 1 })).resolves.toEqual({ status: 'success', result: { id: 1 } });
+  });
+
+  it('sends a file as it is, without the success envelope', async () => {
+    const file = new StreamableFile(Buffer.from('%PDF'));
+
+    await expect(intercept(file)).resolves.toBe(file);
   });
 
   it('keeps an empty result in the success envelope', async () => {
