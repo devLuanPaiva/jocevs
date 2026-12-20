@@ -1,9 +1,18 @@
 import { fetchApiPage } from '@/lib/api/server-fetch';
-import type { GroupStandings } from '../types';
+import { readBackup, readsFromBackup } from '@/lib/backup/read-backup';
+import { standingsOfCategory } from '../lib/backup-queries';
+import type { GroupBackup, GroupStandings } from '../types';
+
+async function loadCategoryStandings(categoryId: string): Promise<GroupStandings[]> {
+  if (readsFromBackup()) {
+    return standingsOfCategory(await readBackup<GroupBackup>('groups'), categoryId);
+  }
+  return fetchApiPage<GroupStandings>(`/categories/${categoryId}/standings`);
+}
 
 export async function getCategoryStandings(categoryId: string): Promise<GroupStandings[]> {
   try {
-    return await fetchApiPage<GroupStandings>(`/categories/${categoryId}/standings`);
+    return await loadCategoryStandings(categoryId);
   } catch {
     return [];
   }
