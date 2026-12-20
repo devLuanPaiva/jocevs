@@ -1,7 +1,7 @@
 import type { CategoryResponseDto } from '../../category/dto/category-response.dto';
 import type { SubEventResponseDto } from '../../sub-event/dto/sub-event-response.dto';
 import { SubEventType } from '../../sub-event/enums/sub-event-type.enum';
-import { mapCategoryIds, mapSubEventIds, translateId } from './restore-ids.rule';
+import { mapCategoryIds, mapSubEventIds, pickEditionId, translateId } from './restore-ids.rule';
 
 const backupSubEvents = [
   { id: 'old-futsal', type: SubEventType.JOCEV_FUTSAL },
@@ -52,5 +52,32 @@ describe('mapCategoryIds', () => {
     );
 
     expect(translateId(ids, 'old-sub-13')).toBe('old-sub-13');
+  });
+});
+
+describe('pickEditionId', () => {
+  const reference = { editionId: 'old-edition', startDate: '2026-12-04' };
+
+  it.each([
+    {
+      scenario: 'the edition of the backup when it still exists',
+      editions: [
+        { id: 'old-edition', year: 2025 },
+        { id: 'new-edition', year: 2026 },
+      ],
+      expected: 'old-edition',
+    },
+    {
+      scenario: 'the edition of the same year created again by the migrations',
+      editions: [{ id: 'new-edition', year: 2026 }],
+      expected: 'new-edition',
+    },
+    {
+      scenario: 'nothing when no edition matches',
+      editions: [{ id: 'x', year: 2025 }],
+      expected: null,
+    },
+  ])('picks $scenario', ({ editions, expected }) => {
+    expect(pickEditionId(editions, reference)).toBe(expected);
   });
 });

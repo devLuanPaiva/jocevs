@@ -45,3 +45,24 @@ export function mapCategoryIds(
     }),
   );
 }
+
+export interface ExistingEdition {
+  id: string;
+  year: number;
+}
+
+export interface BackupEditionReference {
+  editionId: string;
+  startDate: string;
+}
+
+export function pickEditionId(
+  editions: ExistingEdition[],
+  reference: BackupEditionReference,
+): string | null {
+  const year = Number(reference.startDate.slice(0, 4));
+  const edition =
+    editions.find(({ id }) => id === reference.editionId) ??
+    editions.find((candidate) => candidate.year === year);
+  return edition?.id ?? null;
+}
