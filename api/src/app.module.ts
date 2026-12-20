@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { validateEnvironment } from './config/environment';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './resources/auth/auth.module';
+import { BackupModule } from './resources/backup/backup.module';
 import { CategoryModule } from './resources/category/category.module';
 import { EditionModule } from './resources/edition/edition.module';
 import { GalleryModule } from './resources/gallery/gallery.module';
@@ -35,6 +36,7 @@ import { TeamModule } from './resources/team/team.module';
     MatchModule,
     StandingModule,
     ReportModule,
+    BackupModule,
     GalleryModule,
     LiveStreamModule,
   ],
