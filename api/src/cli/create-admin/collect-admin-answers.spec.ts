@@ -1,5 +1,5 @@
 import { collectAdminAnswers } from './collect-admin-answers';
-import type { Prompter } from './prompter';
+import type { Prompter } from '../prompt/prompter';
 
 interface ScriptedPrompter extends Prompter {
   shown: string[];
