@@ -135,6 +135,7 @@ flowchart LR
   - No modo `s3`, as páginas públicas não chamam a API (nem a da transmissão, que some), para não esperarem por um servidor desligado. O painel sempre usa a API.
   - A classificação vai calculada no backup dos grupos; ela não é recalculada a partir das partidas salvas.
   - O usuário IAM da API passa a precisar de `s3:ListBucket` restrito ao prefixo `backup/`.
+  - O mesmo backup serve de recuperação do banco: o comando `restore:backup` lê os arquivos do bucket e grava tudo numa transação, casando sub-eventos e categorias com os que as migrations criam (pelo tipo e pelo nome) e mantendo os demais ids. Nesse caso a API lê o bucket (`s3:GetObject`), como única exceção ao "só grava e apaga".
 
 ## Estrutura de pastas sugerida
 ```
