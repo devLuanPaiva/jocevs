@@ -42,6 +42,13 @@ export class TeamRepository {
     });
   }
 
+  public findByCategories(categoryIds: string[]): Promise<Team[]> {
+    return this.repository.find({
+      where: { categoryId: In(categoryIds) },
+      order: { name: 'ASC', id: 'ASC' },
+    });
+  }
+
   public findById(id: string): Promise<Team | null> {
     return this.repository.findOneBy({ id });
   }

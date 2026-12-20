@@ -60,7 +60,7 @@ export class MatchListingService {
     return this.matchSearchRepository.listDays(scope);
   }
 
-  private async attachDetails(matches: Match[]): Promise<MatchListEntry[]> {
+  public async attachDetails(matches: Match[]): Promise<MatchListEntry[]> {
     const teamIds = uniqueIds(matches.flatMap((match) => [match.teamAId, match.teamBId]));
     const categoryIds = uniqueIds(matches.map((match) => match.categoryId));
     const [teams, categories] = await Promise.all([

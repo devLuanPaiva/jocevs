@@ -21,5 +21,6 @@ import { PhotoUploadService } from './services/photo-upload.service';
     PhotoManagementService,
     PhotoRepository,
   ],
+  exports: [GalleryService],
 })
 export class GalleryModule {}

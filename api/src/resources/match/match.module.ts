@@ -56,6 +56,6 @@ import { MatchSlugService } from './services/match-slug.service';
     MatchRepository,
     MatchSearchRepository,
   ],
-  exports: [MatchService, MatchMediaService, MatchFixtureService],
+  exports: [MatchService, MatchListingService, MatchMediaService, MatchFixtureService],
 })
 export class MatchModule {}
