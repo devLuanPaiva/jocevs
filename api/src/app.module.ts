@@ -11,6 +11,7 @@ import { HealthModule } from './resources/health/health.module';
 import { IndicatorModule } from './resources/indicator/indicator.module';
 import { MatchModule } from './resources/match/match.module';
 import { MatchGroupModule } from './resources/match-group/match-group.module';
+import { ReportModule } from './resources/report/report.module';
 import { StandingModule } from './resources/standing/standing.module';
 import { SubEventModule } from './resources/sub-event/sub-event.module';
 import { MatchImportModule } from './resources/match-import/match-import.module';
@@ -33,6 +34,7 @@ import { TeamModule } from './resources/team/team.module';
     MatchImportModule,
     MatchModule,
     StandingModule,
+    ReportModule,
     GalleryModule,
     LiveStreamModule,
   ],

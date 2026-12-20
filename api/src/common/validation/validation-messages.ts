@@ -61,6 +61,8 @@ export const VALIDATION_MESSAGES = {
   score: 'O placar deve ser um número inteiro entre 0 e 999.',
   penalties: 'Os pênaltis devem ser um número inteiro entre 0 e 999.',
   photoIds: 'Informe os identificadores das fotos do álbum, na nova ordem.',
+  editionId: 'Informe o identificador de uma edição válida.',
+  reportCategoryIds: 'Selecione categorias válidas para o relatório.',
   bestPlayerName: 'O nome do melhor jogador deve ter no máximo 120 caracteres.',
 } as const;
 
