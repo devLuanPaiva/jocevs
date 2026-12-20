@@ -22,6 +22,10 @@ export class MatchGroupService {
     return this.matchGroupRepository.findByCategory(categoryId, filters);
   }
 
+  public listByCategories(categoryIds: string[]): Promise<MatchGroup[]> {
+    return this.matchGroupRepository.findByCategories(categoryIds);
+  }
+
   public async findByIdOrFail(id: string): Promise<MatchGroup> {
     const group = await this.matchGroupRepository.findById(id);
     if (!group) {

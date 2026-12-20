@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   Between,
+  In,
   Like,
   LessThanOrEqual,
   MoreThanOrEqual,
@@ -102,6 +103,13 @@ export class MatchRepository {
   public findByCategory(categoryId: string, filters: MatchFilters): Promise<Match[]> {
     return this.repository.find({
       where: buildWhere({ categoryId }, filters),
+      order: { scheduledAt: 'ASC', id: 'ASC' },
+    });
+  }
+
+  public findByCategories(categoryIds: string[]): Promise<Match[]> {
+    return this.repository.find({
+      where: { categoryId: In(categoryIds) },
       order: { scheduledAt: 'ASC', id: 'ASC' },
     });
   }

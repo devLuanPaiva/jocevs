@@ -21,6 +21,10 @@ export class MatchService {
     return this.matchRepository.findByCategory(categoryId, filters);
   }
 
+  public listByCategories(categoryIds: string[]): Promise<Match[]> {
+    return this.matchRepository.findByCategories(categoryIds);
+  }
+
   public async findByIdOrFail(id: string): Promise<Match> {
     const match = await this.matchRepository.findById(id);
     if (!match) {
