@@ -169,6 +169,14 @@ As 11 categorias da edição 2026 (RN-11: 7 de handebol e 4 de futsal) vêm do s
 
 A classificação é **calculada na hora** a partir das partidas `FINALIZED` da fase de grupos (RN-16, RN-19), nunca gravada. Cada linha traz `position`, `teamId`, `teamName`, `played`, `wins`, `draws`, `losses`, `goalsFor`, `goalsAgainst`, `goalDifference`, `points`, `walkoverLosses`, `tied` (os critérios não separaram o time de outro, RN-21) e `qualifiedPosition` (posição confirmada pela equipe técnica, ou nulo, RN-29). Vitória vale 3, empate 1 e derrota 0 (RN-20); o W.O. dá vitória e vale 2x0 no saldo (RN-25) e o W.O. dos dois times conta derrota para ambos (RN-26). Times sem jogo aparecem zerados. Desempate pelo edital (RN-21). A tabela não calcula quem classifica: a equipe técnica confirma os classificados de cada grupo (RN-29).
 
+## Relatórios em PDF (RF-38)
+| Método | Rota | Permissão | Descrição |
+|--------|------|-----------|-----------|
+| GET | `/reports/matches` | `report:download` | PDF da tabela de jogos (A4 paisagem), partidas separadas por dia (RN-59) |
+| GET | `/reports/standings` | `report:download` | PDF da classificação de cada grupo, por categoria (RN-59) |
+
+Parâmetros: `editionId` (obrigatório) e `categoryIds` (opcional, identificadores separados por vírgula, até 200). Sem `categoryIds`, o relatório traz todas as categorias de futsal e handebol da edição. Uma categoria que não é da edição devolve 400 `REPORT_CATEGORY_NOT_IN_EDITION` (campo `categoryIds`). A resposta é o próprio arquivo (`Content-Type: application/pdf`, `Content-Disposition: attachment; filename="tabela-de-jogos-AAAA-MM-DD.pdf"` ou `classificacao-dos-grupos-AAAA-MM-DD.pdf`), **sem** o envelope `status`/`result`: o `ResponseInterceptor` deixa passar arquivos (`StreamableFile`). Os erros seguem o formato padrão. No painel, o navegador baixa pela rota `/admin/relatorios/{jogos|classificacao}?categorias=...` do client, que busca a edição do ano e repassa o PDF com o token da sessão.
+
 ## Galeria de fotos (RF-03, RF-26)
 | Método | Rota | Permissão | Descrição |
 |--------|------|-----------|-----------|
