@@ -29,6 +29,8 @@
     "training:clear:dev": "ts-node src/database/demo/run-training-clear.ts",
     "create:admin": "ts-node src/cli/create-admin/run-create-admin.ts",
     "create:admin:prod": "node dist/cli/create-admin/run-create-admin.js",
+    "restore:backup": "ts-node src/cli/restore-backup/run-restore-backup.ts",
+    "restore:backup:prod": "node dist/cli/restore-backup/run-restore-backup.js",
     "migration:run": "npm run typeorm -- migration:run",
     "migration:revert": "npm run typeorm -- migration:revert",
     "migration:generate": "npm run typeorm -- migration:generate",
