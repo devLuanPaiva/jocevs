@@ -4,6 +4,8 @@ const DEFAULT_MEDIA_PUBLIC_URL = 'https://cdn.jocevs.com.br';
 const GOOGLE_TAG_MANAGER_ID_PATTERN = /^GTM-[A-Z0-9]+$/;
 const GOOGLE_CALLBACK_PATH = '/admin/login/google/callback';
 
+export type LandingDataSource = 'api' | 's3';
+
 export interface GoogleOAuthConfig {
   clientId: string;
   clientSecret: string;
@@ -24,6 +26,10 @@ export function getSiteUrl(): string {
 
 export function getMediaPublicUrl(): string {
   return withoutTrailingSlash(process.env.MEDIA_PUBLIC_URL || DEFAULT_MEDIA_PUBLIC_URL);
+}
+
+export function getLandingDataSource(): LandingDataSource {
+  return process.env.LANDING_DATA_SOURCE?.trim().toLowerCase() === 's3' ? 's3' : 'api';
 }
 
 export function getGoogleOAuthConfig(): GoogleOAuthConfig | null {
