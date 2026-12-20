@@ -28,7 +28,7 @@ export function StandingsSection({ groups }: Readonly<StandingsSectionProps>): R
             />
           </div>
         ) : (
-          <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
             {groups.map((group, index) => (
               <Reveal key={group.groupId} delay={index * 0.1}>
                 <StandingsTable group={group} />

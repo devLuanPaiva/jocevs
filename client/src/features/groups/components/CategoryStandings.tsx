@@ -34,7 +34,7 @@ export function CategoryStandings({ overview }: Readonly<CategoryStandingsProps>
           description="Os grupos desta categoria ainda não foram definidos."
         />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {standings.map((group, index) => (
             <Reveal key={group.groupId} delay={index * 0.1}>
               <StandingsTable group={group} />
