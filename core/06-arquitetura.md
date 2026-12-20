@@ -126,6 +126,16 @@ flowchart LR
 - O botão usa o compartilhamento nativo do aparelho (`navigator.share`) e, onde não existe (desktop), abre o WhatsApp com o texto e o link.
 - As URLs absolutas da prévia vêm de `metadataBase`, calculado de `SITE_URL` **no build**: defina `SITE_URL` (domínio público do site) no ambiente de build da Vercel.
 
+### ADR-10 — Backup do site no S3 para desligar a API
+- **Decisão:** o painel gera, por entidade, um backup em JSON no bucket (`backup/{entidade}/page-{n}.json`), no mesmo formato paginado das respostas da API, com 100 itens por arquivo. Com `LANDING_DATA_SOURCE=s3`, os serviços das páginas públicas leem esses arquivos pelo CloudFront e aplicam no servidor do Next os mesmos filtros que a API aplicaria (sub-evento, categoria, situação, fase, página de fotos). Com `api` (padrão), nada muda.
+- **Por quê:** permite desligar a EC2 por alguns dias sem tirar o site do ar. O formato igual ao da API deixa os componentes intocados: só os serviços escolhem a fonte.
+- **Consequências:**
+  - Continua valendo o ADR-02: só a API grava no S3. O client só **lê** arquivos públicos pelo CloudFront, como já faz com as fotos, e não recebe credencial da AWS.
+  - O backup é uma foto do momento: depois de mudar algo no painel, refaça o backup da entidade. Os arquivos sobem com `Cache-Control: no-cache`, então o CloudFront mostra a versão nova em segundos.
+  - No modo `s3`, as páginas públicas não chamam a API (nem a da transmissão, que some), para não esperarem por um servidor desligado. O painel sempre usa a API.
+  - A classificação vai calculada no backup dos grupos; ela não é recalculada a partir das partidas salvas.
+  - O usuário IAM da API passa a precisar de `s3:ListBucket` restrito ao prefixo `backup/`.
+
 ## Estrutura de pastas sugerida
 ```
 api/src/

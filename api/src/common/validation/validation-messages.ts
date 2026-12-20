@@ -63,6 +63,7 @@ export const VALIDATION_MESSAGES = {
   photoIds: 'Informe os identificadores das fotos do álbum, na nova ordem.',
   editionId: 'Informe o identificador de uma edição válida.',
   reportCategoryIds: 'Selecione categorias válidas para o relatório.',
+  backupEntity: 'Escolha um dos dados disponíveis para o backup.',
   bestPlayerName: 'O nome do melhor jogador deve ter no máximo 120 caracteres.',
 } as const;
 

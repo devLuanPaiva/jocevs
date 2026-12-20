@@ -43,6 +43,7 @@ Prioridade: **P1** = MVP (no ar antes de 4/12) · **P2** = desejável · **P3** 
 | RF-36 | Importar partidas da fase de grupos de um CSV: o painel lê o arquivo, associa os times cadastrados (com seleção manual quando não reconhece), mostra a lista para revisão e edição e só então cadastra tudo de uma vez | P2 |
 | RF-37 | Restaurar os placares de todas as partidas finalizadas, para limpar os dados de treinamento da equipe. Só o Admin | P2 |
 | RF-38 | Baixar relatórios em PDF (A4 paisagem, com as logos do evento e da prefeitura): a tabela de jogos e a classificação dos grupos, completas ou só das modalidades e categorias escolhidas. Admin e Gerente | P2 |
+| RF-39 | Fazer backup no S3, por entidade (modalidades, categorias, times, grupos com a classificação, partidas e galerias), dos dados exibidos no site, para o site continuar no ar com a API desligada. Só Admin | P2 |
 
 ## Não funcionais
 | ID | Requisito |

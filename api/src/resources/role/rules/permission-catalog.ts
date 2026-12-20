@@ -19,6 +19,7 @@ const DESCRIPTIONS: Record<Permission, string> = {
   [Permission.USER_MANAGE]: 'Criar, editar, desativar e excluir usuários',
   [Permission.USER_MANAGE_PERMISSIONS]: 'Alterar grupos e permissões de usuários',
   [Permission.REPORT_DOWNLOAD]: 'Baixar relatórios em PDF da tabela de jogos e da classificação',
+  [Permission.BACKUP_MANAGE]: 'Gerar o backup no S3 dos dados exibidos no site',
 };
 
 export const PERMISSION_CATALOG: PermissionDescription[] = Object.values(Permission).map(

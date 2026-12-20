@@ -1,6 +1,6 @@
 ﻿import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 import { Photo } from '../entities/photo.entity';
 import type { PhotoPosition } from '../rules/photo-order.rule';
 
@@ -32,6 +32,13 @@ export class PhotoRepository {
       take: window.limit,
     });
     return { photos, total };
+  }
+
+  public findBySubEvents(subEventIds: string[]): Promise<Photo[]> {
+    return this.repository.find({
+      where: { subEventId: In(subEventIds) },
+      order: { subEventId: 'ASC', sortOrder: 'ASC', createdAt: 'ASC', id: 'ASC' },
+    });
   }
 
   public findById(id: string): Promise<Photo | null> {

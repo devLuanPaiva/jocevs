@@ -94,3 +94,18 @@ export interface GroupStandings {
   groupName: string;
   rows: StandingRow[];
 }
+
+export interface GroupBackup {
+  id: string;
+  categoryId: string;
+  name: string;
+  rows: StandingRow[];
+}
+
+export interface MatchDetail {
+  match: Match;
+  teamA: Team;
+  teamB: Team;
+  category: Category;
+  groupName: string | null;
+}

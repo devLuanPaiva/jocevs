@@ -10,6 +10,7 @@ export const ADMIN_GALLERY_PATH = '/admin/galeria';
 export const ADMIN_LIVE_PATH = '/admin/transmissao';
 export const ADMIN_USERS_PATH = '/admin/usuarios';
 export const ADMIN_REPORTS_PATH = '/admin/relatorios';
+export const ADMIN_BACKUP_PATH = '/admin/backup';
 
 export interface AdminSection {
   label: string;
@@ -56,6 +57,15 @@ export const REPORTS_SECTION: AdminSection = {
   pathPrefixes: [ADMIN_REPORTS_PATH],
 };
 
+export const BACKUP_SECTION: AdminSection = {
+  label: 'Backup',
+  icon: 'upload',
+  href: ADMIN_BACKUP_PATH,
+  permission: 'backup:manage',
+  exactPaths: [],
+  pathPrefixes: [ADMIN_BACKUP_PATH],
+};
+
 export const GALLERY_SECTION: AdminSection = {
   label: 'Galeria',
   icon: 'image',
@@ -91,6 +101,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   GALLERY_SECTION,
   LIVE_SECTION,
   USERS_SECTION,
+  BACKUP_SECTION,
 ];
 
 function isInside(pathname: string, prefix: string): boolean {

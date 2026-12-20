@@ -28,6 +28,10 @@ export class TeamService {
     return this.teamRepository.findByCategory(categoryId, filters);
   }
 
+  public listByCategories(categoryIds: string[]): Promise<Team[]> {
+    return this.teamRepository.findByCategories(categoryIds);
+  }
+
   public listByIds(ids: string[]): Promise<Team[]> {
     return this.teamRepository.findByIds(ids);
   }

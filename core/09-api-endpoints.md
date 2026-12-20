@@ -177,6 +177,25 @@ A classificação é **calculada na hora** a partir das partidas `FINALIZED` da 
 
 Parâmetros: `editionId` (obrigatório) e `categoryIds` (opcional, identificadores separados por vírgula, até 200). Sem `categoryIds`, o relatório traz todas as categorias de futsal e handebol da edição. Uma categoria que não é da edição devolve 400 `REPORT_CATEGORY_NOT_IN_EDITION` (campo `categoryIds`). A resposta é o próprio arquivo (`Content-Type: application/pdf`, `Content-Disposition: attachment; filename="tabela-de-jogos-AAAA-MM-DD.pdf"` ou `classificacao-dos-grupos-AAAA-MM-DD.pdf`), **sem** o envelope `status`/`result`: o `ResponseInterceptor` deixa passar arquivos (`StreamableFile`). Os erros seguem o formato padrão. No painel, o navegador baixa pela rota `/admin/relatorios/{jogos|classificacao}?categorias=...` do client, que busca a edição do ano e repassa o PDF com o token da sessão.
 
+## Backup do site no S3 (RF-39)
+| Método | Rota | Permissão | Descrição |
+|--------|------|-----------|-----------|
+| GET | `/backups` | `backup:manage` | Situação do backup de cada entidade: `entity`, `files` (quantos arquivos há no bucket) e `updatedAt` (data da primeira página, ou nulo se nunca foi feito) |
+| POST | `/backups` | `backup:manage` | Gera o backup de uma entidade da edição (RN-60). Corpo: `editionId` e `entity` (`sub-events`, `categories`, `teams`, `groups`, `matches` ou `galleries`). Devolve `entity`, `count` (itens salvos), `files` e `updatedAt` |
+
+Os arquivos ficam em `backup/{entity}/page-{n}.json` no bucket `jocevs` e são lidos pelo CloudFront (`https://cdn.jocevs.com.br/backup/...`). Cada arquivo é uma **página da lista no formato da API**, com 100 itens: `status`, `count`, `currentPage`, `totalPages`, `next` e `previous` (endereço público do arquivo vizinho, ou nulo) e `results`. Sem itens, grava-se só `page-1.json` com `results` vazio. Os itens seguem o DTO da rota pública correspondente:
+
+| Entidade | Itens | Rota de origem |
+|----------|-------|----------------|
+| `sub-events` | sub-evento | `/editions/:id/sub-events` |
+| `categories` | categoria | `/sub-events/:id/categories` |
+| `teams` | time | `/teams/:id` |
+| `groups` | grupo (`id`, `categoryId`, `name`) com `rows`, as linhas da classificação | `/categories/:id/standings` |
+| `matches` | partida com `teamA`, `teamB` e `category` | `/matches` |
+| `galleries` | foto (`id`, `subEventId`, `photoKey`, `sortOrder`, `createdAt`) | `/sub-events/:id/photos` |
+
+Os arquivos sobem com `Content-Type: application/json` e `Cache-Control: no-cache` (o CloudFront confere de novo a cada leitura). A primeira página é gravada por último, depois das demais. Sem armazenamento configurado: 503 `STORAGE_NOT_CONFIGURED`; falha do S3: 503 `STORAGE_UNAVAILABLE`.
+
 ## Galeria de fotos (RF-03, RF-26)
 | Método | Rota | Permissão | Descrição |
 |--------|------|-----------|-----------|

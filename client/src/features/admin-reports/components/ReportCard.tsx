@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type ReactElement } from 'react';
+import { AdminCard } from '@/features/admin-shell/components/AdminCard';
 import { ErrorAlert } from '@/features/admin-shell/components/ErrorAlert';
 import type { ModalityCategories } from '@/features/admin-teams/types';
 import { SubmitButton } from '@/components/ui/SubmitButton';
@@ -26,16 +27,7 @@ export function ReportCard({ definition, modalities }: Readonly<ReportCardProps>
   }
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className="flex flex-col gap-4 rounded-2xl border border-admin-line bg-admin-surface p-5"
-    >
-      <header className="flex flex-col gap-1">
-        <h2 id={titleId} className="text-lg font-bold">
-          {definition.title}
-        </h2>
-        <p className="text-sm text-admin-muted">{definition.description}</p>
-      </header>
+    <AdminCard titleId={titleId} title={definition.title} description={definition.description}>
       <form action={submit} className="flex flex-col gap-4">
         <CategoryPicker
           modalities={modalities}
@@ -47,6 +39,6 @@ export function ReportCard({ definition, modalities }: Readonly<ReportCardProps>
           Baixar PDF
         </SubmitButton>
       </form>
-    </section>
+    </AdminCard>
   );
 }

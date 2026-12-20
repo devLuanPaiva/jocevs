@@ -205,6 +205,7 @@ Catálogo inicial (formato `recurso:ação`; o sistema define, ninguém cria nov
 | `user:manage` | Criar/desativar usuários |
 | `user:manage-permissions` | Alterar permissões de papéis e de usuários |
 | `report:download` | Baixar os relatórios em PDF da tabela de jogos e da classificação (Admin e Gerente) |
+| `backup:manage` | Gerar o backup no S3 dos dados exibidos no site (só Admin) |
 
 **Proposta inicial por papel (a confirmar com o cliente):**
 
@@ -223,6 +224,7 @@ Catálogo inicial (formato `recurso:ação`; o sistema define, ninguém cria nov
 | `user:manage` | ✔ | | | |
 | `user:manage-permissions` | ✔ | | | |
 | `report:download` | ✔ | ✔ | | |
+| `backup:manage` | ✔ | | | |
 
 ## Volume estimado (ordem de grandeza)
 10 categorias com campeonato (6 handebol + 4 futsal); o vôlei de areia é só galeria. Com grupos e mata-mata, a edição deve ter algumas dezenas a poucas centenas de partidas, volume pequeno para qualquer banco relacional.
