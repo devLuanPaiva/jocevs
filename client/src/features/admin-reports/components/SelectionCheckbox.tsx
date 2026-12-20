@@ -17,7 +17,9 @@ export function SelectionCheckbox({
   emphasis = false,
 }: Readonly<SelectionCheckboxProps>): ReactElement {
   return (
-    <label className={`flex min-h-11 items-center gap-3 ${emphasis ? 'font-semibold' : 'text-sm'}`}>
+    <label
+      className={`flex min-h-11 cursor-pointer items-center gap-3 ${emphasis ? 'font-semibold' : 'text-sm'}`}
+    >
       <input
         type="checkbox"
         checked={state === 'all'}
@@ -27,7 +29,7 @@ export function SelectionCheckbox({
           }
         }}
         onChange={(event) => onToggle(event.target.checked)}
-        className="size-5 accent-brand-600"
+        className="size-5 cursor-pointer accent-brand-600"
       />
       {label}
     </label>

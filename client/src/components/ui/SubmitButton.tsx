@@ -6,7 +6,7 @@ import { useFormStatus } from 'react-dom';
 type SubmitButtonVariant = 'primary' | 'secondary' | 'danger';
 
 const BASE_CLASS =
-  'inline-flex items-center justify-center rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex cursor-pointer items-center justify-center rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60';
 
 const VARIANT_CLASSES: Record<SubmitButtonVariant, string> = {
   primary: 'bg-brand-600 text-white hover:bg-brand-700',
