@@ -22,6 +22,7 @@ describe('admin sections', () => {
     expect(labelsFor(['match:record-score'])).toEqual(['Início', 'Partidas']);
     expect(labelsFor(['user:manage'])).toEqual(['Início', 'Usuários']);
     expect(labelsFor(['report:download'])).toEqual(['Início', 'Relatórios']);
+    expect(labelsFor(['backup:manage'])).toEqual(['Início', 'Backup']);
     expect(labelsFor(['team:manage', 'match:record-score'])).toEqual([
       'Início',
       'Partidas',

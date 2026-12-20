@@ -9,7 +9,8 @@ export type Permission =
   | 'photo:upload'
   | 'photo:delete'
   | 'live:manage'
-  | 'report:download';
+  | 'report:download'
+  | 'backup:manage';
 
 export interface AuthenticatedUser {
   id: string;
