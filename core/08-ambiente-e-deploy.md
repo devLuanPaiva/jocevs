@@ -9,6 +9,7 @@
 | `REFRESH_TOKEN_EXPIRES_IN_DAYS` | `.env` na raiz | Validade do token de renovação, em dias (padrão `7`, máximo `90`) |
 | `GOOGLE_CLIENT_ID` | `.env` na raiz e `client/.env` | ID do cliente OAuth do Google (opcional; sem ele o login com Google fica indisponível) |
 | `GOOGLE_CLIENT_SECRET`, `SITE_URL` | `client/.env` | Segredo do cliente OAuth (só o client usa) e endereço público do site, usado na URL de retorno `SITE_URL/admin/login/google/callback` |
+| `LANDING_DATA_SOURCE` | `client/.env` e variáveis do site na Vercel | De onde as páginas públicas leem os dados: `api` (padrão) ou `s3`, o último backup gerado no painel (RN-60), lido pelo `MEDIA_PUBLIC_URL`. Use `s3` só enquanto a API estiver desligada e faça redeploy ao trocar |
 | `GOOGLE_TAG_MANAGER_IDS` | `client/.env` e variáveis do site na Vercel | IDs dos contêineres do Google Tag Manager (`GTM-XXXXXXXX`), separados por vírgula, que carregam o Google Analytics. Opcional: vazio ou inválido, nada é carregado e o aviso de cookies não aparece. Só mede depois que o visitante aceita os cookies de medição (Consent Mode); faça redeploy após mudar |
 | `CORS_ORIGIN` | `.env` na raiz | Origens permitidas, separadas por vírgula (produção: `https://painel.jocevs.com.br`) |
 | `API_DOMAIN` | `.env` na raiz | Domínio público da API (Caddy emite o certificado); produção: `api.jocevs.com.br` |
@@ -24,7 +25,7 @@ A API valida tudo na subida (`api/src/config/environment.ts`) e **não sobe** co
 A API é a única que fala com o S3 (ADR-02). O navegador só lê as imagens pelo CloudFront.
 
 1. **Bucket `jocevs`**: privado, com *Block all public access* ligado e sem ACL. As pastas nascem sozinhas quando a API grava (ver ADR-06).
-2. **Usuário IAM da API**: só pode escrever e apagar neste bucket (nada de leitura, listagem ou outros serviços):
+2. **Usuário IAM da API**: só pode escrever e apagar neste bucket e listar a pasta `backup/` (para a situação do backup e para apagar páginas antigas); nada de leitura ou outros serviços:
    ```json
    {
      "Version": "2012-10-17",
@@ -34,6 +35,13 @@ A API é a única que fala com o S3 (ADR-02). O navegador só lê as imagens pel
          "Effect": "Allow",
          "Action": ["s3:PutObject", "s3:DeleteObject"],
          "Resource": "arn:aws:s3:::jocevs/*"
+       },
+       {
+         "Sid": "ApiListsBackups",
+         "Effect": "Allow",
+         "Action": "s3:ListBucket",
+         "Resource": "arn:aws:s3:::jocevs",
+         "Condition": { "StringLike": { "s3:prefix": "backup/*" } }
        }
      ]
    }
