@@ -12,4 +12,5 @@ export enum Permission {
   USER_MANAGE = 'user:manage',
   USER_MANAGE_PERMISSIONS = 'user:manage-permissions',
   REPORT_DOWNLOAD = 'report:download',
+  BACKUP_MANAGE = 'backup:manage',
 }
