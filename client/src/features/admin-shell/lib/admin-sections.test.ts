@@ -21,6 +21,7 @@ describe('admin sections', () => {
     expect(labelsFor(['photo:upload'])).toEqual(['Início', 'Galeria']);
     expect(labelsFor(['match:record-score'])).toEqual(['Início', 'Partidas']);
     expect(labelsFor(['user:manage'])).toEqual(['Início', 'Usuários']);
+    expect(labelsFor(['report:download'])).toEqual(['Início', 'Relatórios']);
     expect(labelsFor(['team:manage', 'match:record-score'])).toEqual([
       'Início',
       'Partidas',

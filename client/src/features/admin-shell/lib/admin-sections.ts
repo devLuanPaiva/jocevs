@@ -9,6 +9,7 @@ export const ADMIN_CATEGORIES_PATH = '/admin/categorias';
 export const ADMIN_GALLERY_PATH = '/admin/galeria';
 export const ADMIN_LIVE_PATH = '/admin/transmissao';
 export const ADMIN_USERS_PATH = '/admin/usuarios';
+export const ADMIN_REPORTS_PATH = '/admin/relatorios';
 
 export interface AdminSection {
   label: string;
@@ -46,6 +47,15 @@ export const CATEGORIES_SECTION: AdminSection = {
   pathPrefixes: [ADMIN_CATEGORIES_PATH, '/admin/times'],
 };
 
+export const REPORTS_SECTION: AdminSection = {
+  label: 'Relatórios',
+  icon: 'download',
+  href: ADMIN_REPORTS_PATH,
+  permission: 'report:download',
+  exactPaths: [],
+  pathPrefixes: [ADMIN_REPORTS_PATH],
+};
+
 export const GALLERY_SECTION: AdminSection = {
   label: 'Galeria',
   icon: 'image',
@@ -77,6 +87,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   HOME_SECTION,
   MATCHES_SECTION,
   CATEGORIES_SECTION,
+  REPORTS_SECTION,
   GALLERY_SECTION,
   LIVE_SECTION,
   USERS_SECTION,
