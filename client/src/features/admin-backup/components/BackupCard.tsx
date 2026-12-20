@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, type ReactElement } from 'react';
+import { AdminCard } from '@/features/admin-shell/components/AdminCard';
 import { ErrorAlert } from '@/features/admin-shell/components/ErrorAlert';
 import { SubmitButton } from '@/components/ui/SubmitButton';
 import { createBackupAction } from '../actions/backup-actions';
@@ -21,16 +22,7 @@ export function BackupCard({ definition, statusText }: Readonly<BackupCardProps>
   const titleId = `backup-${definition.entity}-title`;
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className="flex flex-col gap-4 rounded-2xl border border-admin-line bg-admin-surface p-5"
-    >
-      <header className="flex flex-col gap-1">
-        <h2 id={titleId} className="text-lg font-bold">
-          {definition.title}
-        </h2>
-        <p className="text-sm text-admin-muted">{definition.description}</p>
-      </header>
+    <AdminCard titleId={titleId} title={definition.title} description={definition.description}>
       <p className="text-sm font-semibold">{statusText}</p>
       <form action={formAction} className="flex flex-col gap-4">
         {state.errorMessage ? <ErrorAlert text={state.errorMessage} /> : null}
@@ -44,6 +36,6 @@ export function BackupCard({ definition, statusText }: Readonly<BackupCardProps>
         ) : null}
         <SubmitButton pendingLabel="Salvando backup…">Fazer backup</SubmitButton>
       </form>
-    </section>
+    </AdminCard>
   );
 }
