@@ -1,5 +1,5 @@
 import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH } from '../../common/validation/validation-messages';
-import { isAffirmative, validateEmail, validateName, validatePassword } from './admin-answers';
+import { validateEmail, validateName, validatePassword } from './admin-answers';
 
 describe('admin answers', () => {
   it.each([
@@ -34,13 +34,5 @@ describe('admin answers', () => {
 
   it('keeps spaces inside the password', () => {
     expect(validatePassword('      ')).toBeNull();
-  });
-
-  it.each(['s', 'S', 'sim', ' Sim ', 'y', 'yes'])('confirms with "%s"', (answer) => {
-    expect(isAffirmative(answer)).toBe(true);
-  });
-
-  it.each(['', 'n', 'não', 'talvez'])('does not confirm with "%s"', (answer) => {
-    expect(isAffirmative(answer)).toBe(false);
   });
 });

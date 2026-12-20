@@ -5,7 +5,7 @@ import {
   type AdminAnswers,
   type Problem,
 } from './admin-answers';
-import type { Prompter } from './prompter';
+import type { Prompter } from '../prompt/prompter';
 
 type Validator = (value: string) => Promise<Problem> | Problem;
 type EmailTakenCheck = (email: string) => Promise<boolean>;

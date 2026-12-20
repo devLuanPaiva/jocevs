@@ -13,8 +13,6 @@ export interface AdminAnswers {
 
 export type Problem = string | null;
 
-const AFFIRMATIVE_ANSWERS = ['s', 'sim', 'y', 'yes'];
-
 export function validateName(value: string): Problem {
   const name = value.trim();
   if (name === '') {
@@ -36,8 +34,4 @@ export function validatePassword(value: string): Problem {
   return value.length > MAX_PASSWORD_LENGTH
     ? `A senha deve ter no máximo ${MAX_PASSWORD_LENGTH} caracteres.`
     : null;
-}
-
-export function isAffirmative(answer: string): boolean {
-  return AFFIRMATIVE_ANSWERS.includes(answer.trim().toLowerCase());
 }

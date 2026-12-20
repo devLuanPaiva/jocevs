@@ -1,6 +1,8 @@
 import {
   DeleteObjectsCommand,
+  GetObjectCommand,
   ListObjectsV2Command,
+  NoSuchKey,
   PutObjectCommand,
   type ListObjectsV2CommandOutput,
   type S3Client,
@@ -76,6 +78,10 @@ export class S3StorageService {
     );
   }
 
+  public async getDocument(key: string): Promise<string | null> {
+    return this.run('read the document', DOCUMENT_FAILURE_DETAIL, () => this.readText(key));
+  }
+
   public async list(prefix: string): Promise<StoredObject[]> {
     return this.run('list', DOCUMENT_FAILURE_DETAIL, () => this.listAll(prefix));
   }
@@ -115,6 +121,19 @@ export class S3StorageService {
         CacheControl: file.cacheControl,
       }),
     );
+  }
+
+  private async readText(key: string): Promise<string | null> {
+    const { client, settings } = this.requireReady();
+    try {
+      const output = await client.send(new GetObjectCommand({ Bucket: settings.bucket, Key: key }));
+      return (await output.Body?.transformToString('utf-8')) ?? null;
+    } catch (error) {
+      if (error instanceof NoSuchKey) {
+        return null;
+      }
+      throw error;
+    }
   }
 
   private async listAll(prefix: string): Promise<StoredObject[]> {

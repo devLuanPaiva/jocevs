@@ -25,7 +25,7 @@ A API valida tudo na subida (`api/src/config/environment.ts`) e **não sobe** co
 A API é a única que fala com o S3 (ADR-02). O navegador só lê as imagens pelo CloudFront.
 
 1. **Bucket `jocevs`**: privado, com *Block all public access* ligado e sem ACL. As pastas nascem sozinhas quando a API grava (ver ADR-06).
-2. **Usuário IAM da API**: só pode escrever e apagar neste bucket e listar a pasta `backup/` (para a situação do backup e para apagar páginas antigas); nada de leitura ou outros serviços:
+2. **Usuário IAM da API**: só pode ler, escrever e apagar neste bucket e listar a pasta `backup/` (a listagem mostra a situação do backup e apaga páginas antigas; a leitura serve ao `restore:backup`); nada de outros serviços:
    ```json
    {
      "Version": "2012-10-17",
@@ -33,7 +33,7 @@ A API é a única que fala com o S3 (ADR-02). O navegador só lê as imagens pel
        {
          "Sid": "ApiWritesMedia",
          "Effect": "Allow",
-         "Action": ["s3:PutObject", "s3:DeleteObject"],
+         "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
          "Resource": "arn:aws:s3:::jocevs/*"
        },
        {
@@ -100,6 +100,20 @@ O script pede **nome completo**, **e-mail**, **senha** e a **confirmação da se
 - Usa os serviços da própria API (sem HTTP, sem login), então precisa do banco acessível (no local, `docker compose up -d db` e o `api/.env`). Se o banco estiver vazio, as migrations rodam antes.
 - Pode ser executado quantas vezes for preciso, por exemplo para recuperar o acesso quando ninguém consegue entrar.
 - O login com Google só funciona para e-mails que já existem como usuário; crie o administrador com o e-mail da conta Google que ele vai usar.
+
+## Restaurar o banco a partir do backup
+Se os dados do banco se perderem, o último backup gerado no painel (RN-60) devolve ao banco a programação e o campeonato. Rode **depois** das migrations e do `create:admin`:
+
+- **Local:** `cd api && npm run restore:backup`.
+- **Produção (EC2):** `docker compose -f docker-compose.yml exec api node dist/cli/restore-backup/run-restore-backup.js` (ou `npm run restore:backup:prod` dentro do container).
+
+O script lê `backup/{entidade}/page-*.json` direto do bucket (com as credenciais da API, que precisam de `s3:GetObject`), mostra quantos itens achou de cada entidade e quais nunca tiveram backup, e só grava depois que você responde `s`. Se houver fotos, pergunta o e-mail de um usuário ativo, que fica como autor delas (o backup não guarda quem enviou); em branco, as fotos ficam de fora.
+
+- **Ids:** a edição é a do backup ou, se ela não existir mais, a do mesmo ano criada pelas migrations. Sub-eventos são casados pelo **tipo** e categorias pelo **sub-evento e nome**, porque as migrations já os criam com outros ids. Grupos, times, partidas e fotos voltam com os ids do backup, então os links já compartilhados continuam valendo.
+- **Gravação:** tudo numa transação: se algo falhar, nada é gravado. Cada registro é inserido ou, se o id já existir, atualizado com o conteúdo do backup. Nada é apagado, e o script pode rodar de novo.
+- **O que volta:** sub-eventos, categorias, grupos, times, partidas (placar, pênaltis, W.O. e melhor jogador), classificados confirmados (a partir do `qualifiedPosition` das linhas da classificação) e fotos. **Não voltam:** usuários, permissões, transmissões, a linha do tempo da história e quem finalizou cada partida.
+- Os arquivos das fotos não são copiados: eles nunca saem do bucket, e o banco volta a apontar para as mesmas chaves.
+- O backup de modalidades e eventos é obrigatório; as demais entidades sem backup são ignoradas. Para trazer tudo, faça o backup de todas as entidades no painel.
 
 ## Dados de demonstração
 `cd api && npm run seed:demo` popula a edição 2026 com dados fictícios para ver o portal funcionando: 80 times (8 por categoria, em dois grupos), partidas no calendário real (4 a 6/12 handebol, 9 a 19/12 futsal), resultados em parte das categorias, classificados confirmados e dois mata-matas completos (Handebol Adulto Masculino e Futsal Adulto, este com semifinal decidida nos pênaltis). As demais categorias ficam em estágios diferentes: só agendadas, jogos parciais (uma com W.O.), grupos encerrados e chaveamento gerado sem jogar.

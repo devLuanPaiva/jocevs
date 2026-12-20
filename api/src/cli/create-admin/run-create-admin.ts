@@ -5,10 +5,11 @@ import { RoleCode } from '../../resources/role/enums/role-code.enum';
 import { RoleRepository } from '../../resources/role/repository/role.repository';
 import { UserRepository } from '../../resources/user/repository/user.repository';
 import { UserService } from '../../resources/user/services/user.service';
-import { isAffirmative, type AdminAnswers } from './admin-answers';
+import { isAffirmative } from '../prompt/confirmation';
+import { PromptCancelledError, type Prompter } from '../prompt/prompter';
+import { TerminalPrompter } from '../prompt/terminal-prompter';
+import type { AdminAnswers } from './admin-answers';
 import { collectAdminAnswers } from './collect-admin-answers';
-import { PromptCancelledError, type Prompter } from './prompter';
-import { TerminalPrompter } from './terminal-prompter';
 
 const CANCELLED_EXIT_CODE = 130;
 

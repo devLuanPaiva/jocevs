@@ -1,4 +1,4 @@
-import type { S3Client } from '@aws-sdk/client-s3';
+import { NoSuchKey, type S3Client } from '@aws-sdk/client-s3';
 import type { StorageSettings } from '../rules/storage-settings.rule';
 import { S3StorageService } from './s3-storage.service';
 
@@ -70,6 +70,17 @@ describe('S3StorageService', () => {
       { key: 'backup/teams/page-1.json', lastModified: modifiedAt },
       { key: 'backup/teams/page-2.json', lastModified: null },
     ]);
+  });
+
+  it('reads a json document as text and says when it does not exist', async () => {
+    const send = jest
+      .fn()
+      .mockResolvedValueOnce({ Body: { transformToString: () => Promise.resolve('{"a":1}') } })
+      .mockRejectedValueOnce(new NoSuchKey({ message: 'missing', $metadata: {} }));
+    const service = createService(send);
+
+    await expect(service.getDocument('backup/teams/page-1.json')).resolves.toBe('{"a":1}');
+    await expect(service.getDocument('backup/teams/page-9.json')).resolves.toBeNull();
   });
 
   it('hides the AWS error from the person using the panel', async () => {
