@@ -1,5 +1,6 @@
 import {
   Injectable,
+  StreamableFile,
   type CallHandler,
   type ExecutionContext,
   type NestInterceptor,
@@ -23,7 +24,12 @@ function buildBaseUrl(request: Request): string {
   return `${request.protocol}://${request.get('host') ?? ''}${request.path}`;
 }
 
-function wrapResponse(data: unknown, request: Request): SuccessResponse | PaginatedResponse {
+type InterceptedResponse = SuccessResponse | PaginatedResponse | StreamableFile;
+
+function wrapResponse(data: unknown, request: Request): InterceptedResponse {
+  if (data instanceof StreamableFile) {
+    return data;
+  }
   const collection = readCollection(data);
   if (!collection) {
     return { status: 'success', result: data };
@@ -38,10 +44,7 @@ function wrapResponse(data: unknown, request: Request): SuccessResponse | Pagina
 
 @Injectable()
 export class ResponseInterceptor implements NestInterceptor {
-  public intercept(
-    context: ExecutionContext,
-    next: CallHandler,
-  ): Observable<SuccessResponse | PaginatedResponse> {
+  public intercept(context: ExecutionContext, next: CallHandler): Observable<InterceptedResponse> {
     const request = context.switchToHttp().getRequest<Request>();
     return next.handle().pipe(map((data: unknown) => wrapResponse(data, request)));
   }
